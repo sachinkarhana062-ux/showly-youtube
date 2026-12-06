@@ -6,6 +6,7 @@
   <p>
     <a href="https://showly-youtube.vercel.app"><img src="https://img.shields.io/badge/Live_PWA-showly--youtube.vercel.app-9333ea?style=for-the-badge" alt="Live App" /></a>
     <a href="https://github.com/sachinkarhana062-ux/showly-youtube/releases/latest"><img src="https://img.shields.io/badge/Download-Android_APK-7e22ce?style=for-the-badge&logo=android&logoColor=white" alt="Download APK" /></a>
+    <a href="https://github.com/sachinkarhana062-ux/showly-youtube/discussions"><img src="https://img.shields.io/badge/GitHub-Discussions-6b21a8?style=for-the-badge&logo=github" alt="Discussions" /></a>
     <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-27272a?style=for-the-badge" alt="MIT License" /></a>
   </p>
   <p>
@@ -21,6 +22,14 @@
 ## Why Showly for YouTube?
 
 YouTube tells you *what* you clicked, not **what you thought at the time**, **how many times and when you rewatched it**, **what your friends rated it**, or **how your understanding changed months later**. Showly for YouTube turns any YouTube video into a personal, searchable memory capsule.
+
+---
+
+## Screenshots
+
+| Watch & Memory Log | Video Ratings, Notes & Categories | Explore Mindful Categories |
+| :---: | :---: | :---: |
+| <img src="docs/screenshots/home.png" alt="Showly for YouTube Home Screen" width="280" /> | <img src="docs/screenshots/watch-controls.png" alt="Ratings, Watch History, Notes and Categories" width="280" /> | <img src="docs/screenshots/explore-categories.png" alt="Subreddit-style Explore Categories" width="280" /> |
 
 ---
 
@@ -55,7 +64,7 @@ YouTube tells you *what* you clicked, not **what you thought at the time**, **ho
 ## Install & Download
 
 - **Web / PWA:** Open **[https://showly-youtube.vercel.app](https://showly-youtube.vercel.app)** → Chrome **Install app** (Android) or Safari **Share → Add to Home Screen** (iPhone/iPad).
-- **Android APK:** Download **[`showly-youtube.apk`](https://github.com/sachinkarhana062-ux/showly-youtube/releases/latest)** from GitHub Releases (supports sharing directly from the official YouTube Android app).
+- **Android APK:** Download **[`showly-youtube.apk`](https://github.com/sachinkarhana062-ux/showly-youtube/releases/latest)** from GitHub Releases (signed Trusted Web Activity verified via `/.well-known/assetlinks.json` for borderless full-screen launch and native YouTube Share Sheet integration).
 - **Desktop Chrome Extension:**
   1. Open `chrome://extensions` and enable **Developer mode**.
   2. Click **Load unpacked** and pick the [`extension/`](extension) folder.
@@ -84,7 +93,7 @@ cp .env.local.example .env.local
 
 ## Contributing
 
-Contributions, bug reports, and feature ideas are very welcome! Check [CONTRIBUTING.md](CONTRIBUTING.md) before opening a pull request.
+Contributions, bug reports, and feature ideas are very welcome! Check [CONTRIBUTING.md](CONTRIBUTING.md) before opening a pull request, or start a thread in [GitHub Discussions](https://github.com/sachinkarhana062-ux/showly-youtube/discussions).
 
 ## License
 
