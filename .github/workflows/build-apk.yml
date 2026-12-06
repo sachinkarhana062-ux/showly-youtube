@@ -32,32 +32,25 @@ jobs:
         with:
           gradle-version: 8.10.2
 
-      - name: Generate Release Signing Keystore (if not provided via secrets)
+      - name: Restore Permanent Release Signing Keystore (Borderless TWA)
         working-directory: android
         run: |
-          if [ -n "${{ secrets.ANDROID_KEYSTORE_BASE64 }}" ]; then
-            printf '%s' "${{ secrets.ANDROID_KEYSTORE_BASE64 }}" | tr -d '\r\n ' | base64 --decode > keystore.jks
-          else
-            keytool -genkeypair -v \
-              -keystore keystore.jks \
-              -alias showly \
-              -keyalg RSA \
-              -keysize 2048 \
-              -validity 10000 \
-              -storepass showly-release-key \
-              -keypass showly-release-key \
-              -dname "CN=Showly for YouTube, OU=Community, O=Showly, L=Global, S=Global, C=US"
+          if [ -z "${{ secrets.ANDROID_KEYSTORE_BASE64 }}" ]; then
+            echo "ERROR: ANDROID_KEYSTORE_BASE64 secret is missing. Refusing to build with an unverified keystore because that breaks borderless TWA Digital Asset Links."
+            exit 1
           fi
+          printf '%s' "${{ secrets.ANDROID_KEYSTORE_BASE64 }}" | tr -d '\r\n ' | base64 --decode > keystore.jks
 
       - name: Build Signed Release APK
         working-directory: android
         env:
-          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD || 'showly-release-key' }}
-          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS || 'showly' }}
-          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD || 'showly-release-key' }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
           gradle assembleRelease --no-daemon
           cp app/build/outputs/apk/release/app-release.apk ../showly-youtube.apk
+          keytool -printcert -jarfile ../showly-youtube.apk | grep -q "E7:E1:A5:C6:C1:B3:F0:FF:2D:78:2B:2D:8F:B1:81:EA:A4:7D:BB:6C:76:31:55:FD:27:AC:21:77:11:23:CB:62"
 
       - name: Upload APK Workflow Artifact
         uses: actions/upload-artifact@v4
