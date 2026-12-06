@@ -1,0 +1,636 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // ===============================================================
+    // Assumed Data Model
+    // ===============================================================
+    //
+    // Collection: users
+    // Document ID: {uid}
+    // Fields:
+    //   - uid: string (required, immutable, == doc ID == request.auth.uid)
+    //   - username: string (required, ^[a-z0-9_]{3,20}$)
+    //   - displayName: string (required, 1..60 chars)
+    //   - photoURL: string (required, 0..500 chars)
+    //   - privacyMode: string (required, 'all_followers' | 'selected_only' | 'private')
+    //   - selectedViewerUids: list of string (required, <= 200 entries)
+    //   - shareWatchHistory: bool (required)
+    //   - createdAt: timestamp (required, immutable)
+    //   - updatedAt: timestamp (required)
+    //
+    // Collection: usernames
+    // Document ID: {username} (^[a-z0-9_]{3,20}$)
+    // Fields:
+    //   - uid: string (required, immutable, == request.auth.uid)
+    //   - updatedAt: timestamp (required)
+    //
+    // Collection: videos
+    // Document ID: {videoId} (11-char YouTube video ID)
+    // Fields:
+    //   - videoId: string (required, immutable, == doc ID, 11 chars)
+    //   - title: string (required, 1..300 chars)
+    //   - authorName: string (required, 1..200 chars)
+    //   - thumbnailUrl: string (required, valid http/https URL, <= 500 chars)
+    //   - watchUrl: string (optional, valid http/https URL, <= 300 chars)
+    //   - cachedAt: timestamp (required)
+    //
+    // Collection: watch_logs
+    // Document ID: auto-generated
+    // Fields:
+    //   - userId: string (required, immutable, == request.auth.uid)
+    //   - videoId: string (required, immutable, 11-char YouTube ID)
+    //   - watchedAt: timestamp (required, immutable)
+    //   - isSharedWithFollowers: bool (required)
+    //
+    // Collection: ratings
+    // Document ID: {userId}_{videoId}
+    // Fields:
+    //   - userId: string (required, immutable, == request.auth.uid)
+    //   - videoId: string (required, immutable, 11-char YouTube ID)
+    //   - score: int (required, 0..10)
+    //   - updatedAt: timestamp (required)
+    //   - ratingHistory: list of {score: int 0..10, updatedAt: timestamp} (optional, <= 100 entries)
+    //
+    // Collection: notes
+    // Document ID: auto-generated
+    // Fields:
+    //   - userId: string (required, immutable, == request.auth.uid)
+    //   - videoId: string (required, immutable, 11-char YouTube ID)
+    //   - content: string (required, 1..5000 chars)
+    //   - visibility: string (required, 'only_me' | 'followers_only')
+    //   - videoTimestampSec: number | null (optional, 0..864000)
+    //   - ratingSnapshot: int | null (optional, 0..10)
+    //   - createdAt: timestamp (required, immutable)
+    //
+    // Collection: follows
+    // Document ID: {followerId}_{followingId}
+    // Fields:
+    //   - followerId: string (required, immutable, == request.auth.uid on create)
+    //   - followingId: string (required, immutable, != followerId)
+    //   - status: string (required, 'pending' on create -> 'accepted' on accept)
+    //   - createdAt: timestamp (required, immutable)
+    //   - updatedAt: timestamp (required)
+    //
+    // Collection: categories
+    // Document ID: {slug} (1..32 chars, ^[a-z0-9]+(-[a-z0-9]+)*$)
+    // Fields:
+    //   - slug: string (required, immutable, == doc ID)
+    //   - label: string (required, 1..48 chars)
+    //   - description: string (optional, <= 140 chars)
+    //   - isCurated: bool (required, true only for curated seed slugs)
+    //   - createdBy: string (optional for curated seeds, required == request.auth.uid otherwise)
+    //   - createdAt: timestamp (required)
+    //
+    // Collection: user_video_tags
+    // Document ID: {uid}_{videoId}_{categorySlug}
+    // Fields:
+    //   - uid: string (required, immutable, == request.auth.uid)
+    //   - videoId: string (required, immutable, 11-char YouTube ID)
+    //   - categorySlug: string (required, immutable, valid slug)
+    //   - categoryLabel: string (required, 1..48 chars)
+    //   - scope: string (required, 'personal' | 'followers' | 'community')
+    //   - shortNote: string (optional, <= 140 chars)
+    //   - createdAt: timestamp (required, immutable)
+    //
+    // Collection: video_tags
+    // Document ID: {videoId}_{categorySlug}
+    // Fields:
+    //   - videoId: string (required, immutable, 11-char YouTube ID)
+    //   - categorySlug: string (required, immutable, valid slug)
+    //   - categoryLabel: string (required, 1..48 chars)
+    //   - upvotes: int (required, >= 0, delta <= 1 per update)
+    //   - downvotes: int (required, >= 0, delta <= 1 per update)
+    //   - netScore: int (required, == upvotes - downvotes)
+    //   - tagCount: int (required, >= 0, delta <= 1 per update)
+    //   - updatedAt: timestamp (required)
+    //
+    // Collection: tag_votes
+    // Document ID: {videoId}_{categorySlug}_{uid}
+    // Fields:
+    //   - videoId: string (required, immutable, 11-char YouTube ID)
+    //   - categorySlug: string (required, immutable, valid slug)
+    //   - uid: string (required, immutable, == request.auth.uid)
+    //   - vote: int (required, 1 | -1)
+    //   - updatedAt: timestamp (required)
+    //
+    // ===============================================================
+
+    // Deny everything by default
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function uidUnchanged() {
+      return !('uid' in request.resource.data)
+        || request.resource.data.uid == request.auth.uid;
+    }
+
+    function uidNotModified() {
+      return !('uid' in request.resource.data)
+        || request.resource.data.uid == resource.data.uid;
+    }
+
+    function hasRequiredFields(fields) {
+      return request.resource.data.keys().hasAll(fields);
+    }
+
+    function hasOnlyAllowedFields(fields) {
+      return request.resource.data.keys().hasOnly(fields);
+    }
+
+    function areImmutableFieldsUnchanged(fields) {
+      return !request.resource.data.diff(resource.data).affectedKeys().hasAny(fields);
+    }
+
+    function isValidUrl(url) {
+      return url is string
+        && (url.matches('^https://.*') || url.matches('^http://.*'));
+    }
+
+    function isValidVideoId(videoId) {
+      return videoId is string && videoId.matches('^[a-zA-Z0-9_-]{11}$');
+    }
+
+    function isValidCategorySlug(slug) {
+      return slug is string
+        && slug.size() >= 1
+        && slug.size() <= 32
+        && slug.matches('^[a-z0-9]+(-[a-z0-9]+)*$');
+    }
+
+    function isAcceptedFollowerOf(targetUid) {
+      return isAuthenticated()
+        && exists(/databases/$(database)/documents/follows/$(request.auth.uid + '_' + targetUid))
+        && get(/databases/$(database)/documents/follows/$(request.auth.uid + '_' + targetUid)).data.status == 'accepted';
+    }
+
+    function canViewFollowersContent(ownerUid) {
+      let ownerDocPath = /databases/$(database)/documents/users/$(ownerUid);
+      return isAcceptedFollowerOf(ownerUid)
+        && exists(ownerDocPath)
+        && (
+          get(ownerDocPath).data.privacyMode == 'all_followers'
+          || (
+            get(ownerDocPath).data.privacyMode == 'selected_only'
+            && request.auth.uid in get(ownerDocPath).data.selectedViewerUids
+          )
+        );
+    }
+
+    function absDiffAtMost(nextVal, prevVal, maxDelta) {
+      return (nextVal - prevVal) <= maxDelta && (prevVal - nextVal) <= maxDelta;
+    }
+
+    // Deterministic ID ownership helpers (prevent probing non-existent docs owned by other users)
+    function isOwnerRatingId(ratingId) {
+      return ratingId.size() > request.auth.uid.size() + 1
+        && ratingId[0 : request.auth.uid.size() + 1] == request.auth.uid + '_';
+    }
+
+    function isOwnerUserTagId(tagId) {
+      return tagId.size() > request.auth.uid.size() + 13
+        && tagId[0 : request.auth.uid.size() + 1] == request.auth.uid + '_';
+    }
+
+    function isOwnerTagVoteId(voteId) {
+      return voteId.size() > request.auth.uid.size() + 13
+        && voteId[voteId.size() - request.auth.uid.size() - 1 : voteId.size()] == '_' + request.auth.uid;
+    }
+
+    function isParticipantFollowId(followId) {
+      return followId.size() > request.auth.uid.size() + 1
+        && (
+          followId[0 : request.auth.uid.size() + 1] == request.auth.uid + '_'
+          || followId[followId.size() - request.auth.uid.size() - 1 : followId.size()] == '_' + request.auth.uid
+        );
+    }
+
+    // ===============================================================
+    // Domain Validators (Called in BOTH create and update)
+    // ===============================================================
+
+    function isValidUserProfile(data, docUid) {
+      return hasOnlyAllowedFields([
+          'uid',
+          'username',
+          'displayName',
+          'photoURL',
+          'privacyMode',
+          'selectedViewerUids',
+          'shareWatchHistory',
+          'createdAt',
+          'updatedAt'
+        ])
+        && hasRequiredFields([
+          'uid',
+          'username',
+          'displayName',
+          'photoURL',
+          'privacyMode',
+          'selectedViewerUids',
+          'shareWatchHistory',
+          'createdAt',
+          'updatedAt'
+        ])
+        && uidUnchanged()
+        && data.uid is string && data.uid == docUid && data.uid == request.auth.uid
+        && data.username is string && data.username.matches('^[a-z0-9_]{3,20}$')
+        && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 60
+        && data.photoURL is string && data.photoURL.size() <= 500
+        && data.privacyMode in ['all_followers', 'selected_only', 'private']
+        && data.selectedViewerUids is list
+        && data.selectedViewerUids.size() <= 200
+        && (
+          data.selectedViewerUids.size() == 0
+          || (
+            data.selectedViewerUids[0] is string
+            && data.selectedViewerUids[0].size() > 0
+            && data.selectedViewerUids[0].size() <= 128
+            && data.selectedViewerUids[data.selectedViewerUids.size() - 1] is string
+            && data.selectedViewerUids[data.selectedViewerUids.size() - 1].size() > 0
+            && data.selectedViewerUids[data.selectedViewerUids.size() - 1].size() <= 128
+          )
+        )
+        && data.shareWatchHistory is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidUsernameReservation(data, docUsername) {
+      return docUsername.matches('^[a-z0-9_]{3,20}$')
+        && hasOnlyAllowedFields(['uid', 'updatedAt'])
+        && hasRequiredFields(['uid', 'updatedAt'])
+        && uidUnchanged()
+        && data.uid is string && data.uid == request.auth.uid
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidFollow(data, docFollowId) {
+      return hasOnlyAllowedFields(['followerId', 'followingId', 'status', 'createdAt', 'updatedAt'])
+        && hasRequiredFields(['followerId', 'followingId', 'status', 'createdAt', 'updatedAt'])
+        && data.followerId is string
+        && data.followerId.size() > 0
+        && data.followerId.size() <= 128
+        && data.followingId is string
+        && data.followingId.size() > 0
+        && data.followingId.size() <= 128
+        && data.followingId != data.followerId
+        && docFollowId == data.followerId + '_' + data.followingId
+        && data.status in ['pending', 'accepted']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidVideo(data, docVideoId) {
+      return hasOnlyAllowedFields(['videoId', 'title', 'authorName', 'thumbnailUrl', 'watchUrl', 'cachedAt'])
+        && hasRequiredFields(['videoId', 'title', 'authorName', 'thumbnailUrl', 'cachedAt'])
+        && isValidVideoId(data.videoId)
+        && data.videoId == docVideoId
+        && data.title is string && data.title.size() > 0 && data.title.size() <= 300
+        && data.authorName is string && data.authorName.size() > 0 && data.authorName.size() <= 200
+        && isValidUrl(data.thumbnailUrl) && data.thumbnailUrl.size() <= 500
+        && (!('watchUrl' in data) || (isValidUrl(data.watchUrl) && data.watchUrl.size() <= 300))
+        && data.cachedAt is timestamp;
+    }
+
+    function isValidWatchLog(data) {
+      return hasOnlyAllowedFields(['userId', 'videoId', 'watchedAt', 'isSharedWithFollowers'])
+        && hasRequiredFields(['userId', 'videoId', 'watchedAt', 'isSharedWithFollowers'])
+        && data.userId is string && data.userId == request.auth.uid
+        && isValidVideoId(data.videoId)
+        && data.watchedAt is timestamp
+        && data.isSharedWithFollowers is bool;
+    }
+
+    function isValidRatingHistoryEntry(entry) {
+      return entry is map
+        && entry.keys().hasOnly(['score', 'updatedAt'])
+        && entry.keys().hasAll(['score', 'updatedAt'])
+        && entry.score is int && entry.score >= 0 && entry.score <= 10
+        && entry.updatedAt is timestamp;
+    }
+
+    function isValidRating(data) {
+      return hasOnlyAllowedFields(['userId', 'videoId', 'score', 'updatedAt', 'ratingHistory'])
+        && hasRequiredFields(['userId', 'videoId', 'score', 'updatedAt'])
+        && data.userId is string && data.userId == request.auth.uid
+        && isValidVideoId(data.videoId)
+        && data.score is int && data.score >= 0 && data.score <= 10
+        && data.updatedAt is timestamp
+        && (
+          !('ratingHistory' in data)
+          || (
+            data.ratingHistory is list
+            && data.ratingHistory.size() <= 100
+            && (
+              data.ratingHistory.size() == 0
+              || (
+                isValidRatingHistoryEntry(data.ratingHistory[0])
+                && isValidRatingHistoryEntry(data.ratingHistory[data.ratingHistory.size() - 1])
+              )
+            )
+          )
+        );
+    }
+
+    function isValidNote(data) {
+      return hasOnlyAllowedFields(['userId', 'videoId', 'content', 'visibility', 'videoTimestampSec', 'ratingSnapshot', 'createdAt'])
+        && hasRequiredFields(['userId', 'videoId', 'content', 'visibility', 'createdAt'])
+        && data.userId is string && data.userId == request.auth.uid
+        && isValidVideoId(data.videoId)
+        && data.content is string && data.content.size() > 0 && data.content.size() <= 5000
+        && data.visibility in ['only_me', 'followers_only']
+        && (!('videoTimestampSec' in data) || data.videoTimestampSec == null || (data.videoTimestampSec is number && data.videoTimestampSec >= 0 && data.videoTimestampSec <= 864000))
+        && (!('ratingSnapshot' in data) || data.ratingSnapshot == null || (data.ratingSnapshot is int && data.ratingSnapshot >= 0 && data.ratingSnapshot <= 10))
+        && data.createdAt is timestamp;
+    }
+
+    function isValidCategory(data, docSlug) {
+      let curatedSlugs = [
+        'fun-and-educational',
+        'fun-and-fitness',
+        'philosophy-and-life',
+        'learning-and-daily-vlog',
+        'deep-focus-and-tech',
+        'mindfulness-and-habits'
+      ];
+      return hasOnlyAllowedFields(['slug', 'label', 'description', 'isCurated', 'createdBy', 'createdAt'])
+        && hasRequiredFields(['slug', 'label', 'isCurated', 'createdAt'])
+        && isValidCategorySlug(docSlug)
+        && data.slug == docSlug
+        && data.label is string && data.label.size() > 0 && data.label.size() <= 48
+        && (!('description' in data) || (data.description is string && data.description.size() <= 140))
+        && data.isCurated is bool
+        && (data.isCurated ? (docSlug in curatedSlugs) : ('createdBy' in data && data.createdBy == request.auth.uid))
+        && (!('createdBy' in data) || (data.createdBy is string && data.createdBy == request.auth.uid))
+        && data.createdAt is timestamp;
+    }
+
+    function isValidUserVideoTag(data) {
+      return hasOnlyAllowedFields(['uid', 'videoId', 'categorySlug', 'categoryLabel', 'scope', 'shortNote', 'createdAt'])
+        && hasRequiredFields(['uid', 'videoId', 'categorySlug', 'categoryLabel', 'scope', 'createdAt'])
+        && uidUnchanged()
+        && data.uid is string && data.uid == request.auth.uid
+        && isValidVideoId(data.videoId)
+        && isValidCategorySlug(data.categorySlug)
+        && data.categoryLabel is string && data.categoryLabel.size() > 0 && data.categoryLabel.size() <= 48
+        && data.scope in ['personal', 'followers', 'community']
+        && (!('shortNote' in data) || (data.shortNote is string && data.shortNote.size() <= 140))
+        && data.createdAt is timestamp;
+    }
+
+    function isValidVideoTag(data) {
+      return hasOnlyAllowedFields(['videoId', 'categorySlug', 'categoryLabel', 'upvotes', 'downvotes', 'netScore', 'tagCount', 'updatedAt'])
+        && hasRequiredFields(['videoId', 'categorySlug', 'categoryLabel', 'upvotes', 'downvotes', 'netScore', 'tagCount', 'updatedAt'])
+        && isValidVideoId(data.videoId)
+        && isValidCategorySlug(data.categorySlug)
+        && data.categoryLabel is string && data.categoryLabel.size() > 0 && data.categoryLabel.size() <= 48
+        && data.upvotes is int && data.upvotes >= 0
+        && data.downvotes is int && data.downvotes >= 0
+        && data.tagCount is int && data.tagCount >= 0
+        && data.netScore is int && data.netScore == data.upvotes - data.downvotes
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidTagVote(data) {
+      return hasOnlyAllowedFields(['videoId', 'categorySlug', 'uid', 'vote', 'updatedAt'])
+        && hasRequiredFields(['videoId', 'categorySlug', 'uid', 'vote', 'updatedAt'])
+        && uidUnchanged()
+        && data.uid is string && data.uid == request.auth.uid
+        && isValidVideoId(data.videoId)
+        && isValidCategorySlug(data.categorySlug)
+        && data.vote is int && (data.vote == 1 || data.vote == -1)
+        && data.updatedAt is timestamp;
+    }
+
+    // ===============================================================
+    // Collection Rules
+    // ===============================================================
+
+    // Public social profile & privacy settings (no PII/email stored)
+    match /users/{uid} {
+      allow read: if isAuthenticated();
+      allow create: if isAuthenticated()
+        && isOwner(uid)
+        && isValidUserProfile(request.resource.data, uid);
+      allow update: if isAuthenticated()
+        && isOwner(uid)
+        && uidNotModified()
+        && isValidUserProfile(request.resource.data, uid)
+        && areImmutableFieldsUnchanged(['uid', 'createdAt']);
+    }
+
+    // Unique @username reservation
+    match /usernames/{username} {
+      allow read: if isAuthenticated();
+      allow create: if isAuthenticated()
+        && !exists(/databases/$(database)/documents/usernames/$(username))
+        && isValidUsernameReservation(request.resource.data, username);
+      allow update: if isAuthenticated()
+        && resource.data.uid == request.auth.uid
+        && uidNotModified()
+        && isValidUsernameReservation(request.resource.data, username)
+        && areImmutableFieldsUnchanged(['uid']);
+      allow delete: if isAuthenticated()
+        && resource.data.uid == request.auth.uid;
+    }
+
+    // Cached YouTube oEmbed metadata (shared read/cache for signed-in users)
+    match /videos/{videoId} {
+      allow read: if isAuthenticated();
+      allow create: if isAuthenticated()
+        && isValidVideo(request.resource.data, videoId);
+      allow update: if isAuthenticated()
+        && isValidVideo(request.resource.data, videoId)
+        && areImmutableFieldsUnchanged(['videoId']);
+    }
+
+    // Watch logs (owner-only writes; shared watch logs readable by authorized followers)
+    match /watch_logs/{logId} {
+      allow read: if isAuthenticated()
+        && (
+          isOwner(resource.data.userId)
+          || (
+            resource.data.isSharedWithFollowers == true
+            && canViewFollowersContent(resource.data.userId)
+          )
+        );
+      allow create: if isAuthenticated()
+        && isOwner(request.resource.data.userId)
+        && isValidWatchLog(request.resource.data);
+      allow update: if isAuthenticated()
+        && isOwner(resource.data.userId)
+        && isOwner(request.resource.data.userId)
+        && isValidWatchLog(request.resource.data)
+        && areImmutableFieldsUnchanged(['userId', 'videoId', 'watchedAt']);
+      allow delete: if isAuthenticated() && isOwner(resource.data.userId);
+    }
+
+    // Personal 0-10 ratings (deterministic doc id: {userId}_{videoId})
+    match /ratings/{ratingId} {
+      allow get: if isAuthenticated()
+        && (
+          (resource != null && (
+            isOwner(resource.data.userId)
+            || canViewFollowersContent(resource.data.userId)
+          ))
+          || (resource == null && isOwnerRatingId(ratingId))
+        );
+      allow list: if isAuthenticated()
+        && (
+          isOwner(resource.data.userId)
+          || canViewFollowersContent(resource.data.userId)
+        );
+      allow create: if isAuthenticated()
+        && isOwner(request.resource.data.userId)
+        && ratingId == request.auth.uid + '_' + request.resource.data.videoId
+        && isValidRating(request.resource.data);
+      allow update: if isAuthenticated()
+        && isOwner(resource.data.userId)
+        && isOwner(request.resource.data.userId)
+        && ratingId == request.auth.uid + '_' + request.resource.data.videoId
+        && isValidRating(request.resource.data)
+        && areImmutableFieldsUnchanged(['userId', 'videoId']);
+      allow delete: if isAuthenticated() && isOwner(resource.data.userId);
+    }
+
+    // Timestamped personal & follower-visibility notes ('only_me' strictly owner-only)
+    match /notes/{noteId} {
+      allow read: if isAuthenticated()
+        && (
+          isOwner(resource.data.userId)
+          || (
+            resource.data.visibility == 'followers_only'
+            && canViewFollowersContent(resource.data.userId)
+          )
+        );
+      allow create: if isAuthenticated()
+        && isOwner(request.resource.data.userId)
+        && isValidNote(request.resource.data);
+      allow update: if isAuthenticated()
+        && isOwner(resource.data.userId)
+        && isOwner(request.resource.data.userId)
+        && isValidNote(request.resource.data)
+        && areImmutableFieldsUnchanged(['userId', 'videoId', 'createdAt']);
+      allow delete: if isAuthenticated() && isOwner(resource.data.userId);
+    }
+
+    // Follow relationships ({followerId}_{followingId})
+    match /follows/{followId} {
+      allow get: if isAuthenticated()
+        && (
+          (resource != null && (resource.data.followerId == request.auth.uid || resource.data.followingId == request.auth.uid))
+          || (resource == null && isParticipantFollowId(followId))
+        );
+      allow list: if isAuthenticated()
+        && (resource.data.followerId == request.auth.uid || resource.data.followingId == request.auth.uid);
+      allow create: if isAuthenticated()
+        && request.resource.data.followerId == request.auth.uid
+        && request.resource.data.followingId != request.auth.uid
+        && request.resource.data.status == 'pending'
+        && isValidFollow(request.resource.data, followId);
+      allow update: if isAuthenticated()
+        && resource.data.followingId == request.auth.uid
+        && resource.data.status == 'pending'
+        && request.resource.data.status == 'accepted'
+        && isValidFollow(request.resource.data, followId)
+        && areImmutableFieldsUnchanged(['followerId', 'followingId', 'createdAt']);
+      allow delete: if isAuthenticated()
+        && (resource.data.followerId == request.auth.uid || resource.data.followingId == request.auth.uid);
+    }
+
+    // Subreddit-style categories
+    match /categories/{slug} {
+      allow read: if isAuthenticated();
+      allow create: if isAuthenticated()
+        && !exists(/databases/$(database)/documents/categories/$(slug))
+        && isValidCategory(request.resource.data, slug);
+    }
+
+    // Per-user category bookmarks & recall cues (${uid}_${videoId}_${categorySlug})
+    match /user_video_tags/{tagId} {
+      allow get: if isAuthenticated()
+        && (
+          (resource != null && (
+            isOwner(resource.data.uid)
+            || resource.data.scope == 'community'
+            || (resource.data.scope == 'followers' && isAcceptedFollowerOf(resource.data.uid))
+          ))
+          || (resource == null && isOwnerUserTagId(tagId))
+        );
+      allow list: if isAuthenticated()
+        && (
+          isOwner(resource.data.uid)
+          || resource.data.scope == 'community'
+          || (resource.data.scope == 'followers' && isAcceptedFollowerOf(resource.data.uid))
+        );
+      allow create: if isAuthenticated()
+        && isOwner(request.resource.data.uid)
+        && tagId == request.auth.uid + '_' + request.resource.data.videoId + '_' + request.resource.data.categorySlug
+        && isValidUserVideoTag(request.resource.data);
+      allow update: if isAuthenticated()
+        && isOwner(resource.data.uid)
+        && isOwner(request.resource.data.uid)
+        && uidNotModified()
+        && tagId == request.auth.uid + '_' + request.resource.data.videoId + '_' + request.resource.data.categorySlug
+        && isValidUserVideoTag(request.resource.data)
+        && areImmutableFieldsUnchanged(['uid', 'videoId', 'categorySlug', 'createdAt']);
+      allow delete: if isAuthenticated() && isOwner(resource.data.uid);
+    }
+
+    // Merged community category tags (${videoId}_${categorySlug})
+    match /video_tags/{tagId} {
+      allow read: if isAuthenticated();
+      allow create: if isAuthenticated()
+        && tagId == request.resource.data.videoId + '_' + request.resource.data.categorySlug
+        && isValidVideoTag(request.resource.data)
+        && request.resource.data.upvotes >= 0
+        && request.resource.data.upvotes <= 1
+        && request.resource.data.downvotes == 0
+        && request.resource.data.tagCount >= 0
+        && request.resource.data.tagCount <= 1;
+      allow update: if isAuthenticated()
+        && tagId == request.resource.data.videoId + '_' + request.resource.data.categorySlug
+        && isValidVideoTag(request.resource.data)
+        && areImmutableFieldsUnchanged(['videoId', 'categorySlug'])
+        && absDiffAtMost(request.resource.data.upvotes, resource.data.upvotes, 1)
+        && absDiffAtMost(request.resource.data.downvotes, resource.data.downvotes, 1)
+        && absDiffAtMost(request.resource.data.tagCount, resource.data.tagCount, 1);
+    }
+
+    // Individual accuracy votes (${videoId}_${categorySlug}_${uid})
+    match /tag_votes/{voteId} {
+      allow get: if isAuthenticated()
+        && (
+          (resource != null && isOwner(resource.data.uid))
+          || (resource == null && isOwnerTagVoteId(voteId))
+        );
+      allow list: if isAuthenticated() && isOwner(resource.data.uid);
+      allow create: if isAuthenticated()
+        && isOwner(request.resource.data.uid)
+        && voteId == request.resource.data.videoId + '_' + request.resource.data.categorySlug + '_' + request.auth.uid
+        && isValidTagVote(request.resource.data);
+      allow update: if isAuthenticated()
+        && isOwner(resource.data.uid)
+        && isOwner(request.resource.data.uid)
+        && uidNotModified()
+        && voteId == request.resource.data.videoId + '_' + request.resource.data.categorySlug + '_' + request.auth.uid
+        && isValidTagVote(request.resource.data)
+        && areImmutableFieldsUnchanged(['uid', 'videoId', 'categorySlug']);
+      allow delete: if isAuthenticated() && isOwner(resource.data.uid);
+    }
+  }
+}
