@@ -14,6 +14,7 @@ interface WatchHistoryBarProps {
 
 function formatDateTime(date: Date): string {
   return new Intl.DateTimeFormat(undefined, {
+    weekday: "short",
     month: "short",
     day: "numeric",
     year: "numeric",
@@ -91,7 +92,7 @@ export function WatchHistoryBar({
           >
             <div className="mb-4 flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <CalendarClock className="h-4 w-4 text-rose-400" />
+                <CalendarClock className="h-4 w-4 text-purple-400" />
                 <h2 className="text-base font-semibold text-zinc-100">
                   Watch History ({count})
                 </h2>

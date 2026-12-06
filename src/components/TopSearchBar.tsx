@@ -41,7 +41,7 @@ export function TopSearchBar({
       <div className="mx-auto flex max-w-2xl flex-col gap-2.5 px-3.5 py-3 sm:px-5">
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2.5">
-            <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-rose-600 shadow-sm shadow-rose-950/60">
+            <div className="flex h-8 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-purple-500 to-purple-700 shadow-sm shadow-purple-950/70">
               <Play className="h-4 w-4 fill-white text-white" />
             </div>
             <div>
@@ -68,7 +68,7 @@ export function TopSearchBar({
                       className="h-5 w-5 rounded-full object-cover"
                     />
                   ) : (
-                    <div className="flex h-5 w-5 items-center justify-center rounded-full bg-rose-600 text-[10px] font-bold text-white">
+                    <div className="flex h-5 w-5 items-center justify-center rounded-full bg-purple-600 text-[10px] font-bold text-white">
                       {(user.displayName || user.email || "U")[0].toUpperCase()}
                     </div>
                   )}
@@ -113,7 +113,7 @@ export function TopSearchBar({
               onChange={(e) => setInput(e.target.value)}
               placeholder="Paste any YouTube URL or 11-char ID..."
               aria-label="YouTube URL or video ID"
-              className="w-full rounded-xl border border-zinc-800 bg-zinc-900/90 py-2.5 pl-9 pr-16 text-sm text-zinc-100 placeholder:text-zinc-500 focus:border-rose-500/70 focus:outline-none focus:ring-2 focus:ring-rose-500/20"
+              className="w-full rounded-xl border border-zinc-800 bg-zinc-900/90 py-2.5 pl-9 pr-16 text-sm text-zinc-100 placeholder:text-zinc-500 focus:border-purple-500/70 focus:outline-none focus:ring-2 focus:ring-purple-500/20"
             />
             <div className="absolute right-1.5 flex items-center gap-1">
               {input && (
@@ -139,14 +139,14 @@ export function TopSearchBar({
 
           <button
             type="submit"
-            className="shrink-0 rounded-xl bg-rose-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-rose-500 active:scale-[0.98]"
+            className="shrink-0 rounded-xl bg-purple-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-purple-500 active:scale-[0.98]"
           >
             Load
           </button>
         </form>
 
         {errorMsg && (
-          <p className="text-xs text-rose-400" role="alert">
+          <p className="text-xs text-purple-400" role="alert">
             {errorMsg}
           </p>
         )}

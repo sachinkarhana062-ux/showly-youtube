@@ -246,7 +246,7 @@ export default function ProfilePage() {
       <header className="sticky top-0 z-30 border-b border-zinc-800/80 bg-zinc-950/90 backdrop-blur-md">
         <div className="mx-auto flex max-w-2xl items-center justify-between gap-3 px-3.5 py-3.5 sm:px-5">
           <div className="flex items-center gap-2.5">
-            <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-rose-600/20 text-rose-400 ring-1 ring-rose-500/30">
+            <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-purple-600/20 text-purple-400 ring-1 ring-purple-500/30">
               <User className="h-4 w-4" />
             </div>
             <div>
@@ -274,7 +274,7 @@ export default function ProfilePage() {
           <div className="h-44 animate-pulse rounded-2xl border border-zinc-800 bg-zinc-900/50" />
         ) : !user ? (
           <div className="rounded-3xl border border-zinc-800 bg-zinc-900/60 p-6 text-center">
-            <User className="mx-auto mb-2.5 h-7 w-7 text-rose-400" />
+            <User className="mx-auto mb-2.5 h-7 w-7 text-purple-400" />
             <h2 className="text-base font-semibold text-zinc-100">
               Sign in to set up your profile
             </h2>
@@ -329,7 +329,7 @@ export default function ProfilePage() {
                       onChange={(e) => setUsername(e.target.value)}
                       placeholder="your_handle"
                       maxLength={20}
-                      className="w-full rounded-xl border border-zinc-800 bg-zinc-950 py-2 pl-7 pr-3 text-sm text-zinc-100 placeholder:text-zinc-500 focus:border-rose-500/70 focus:outline-none"
+                      className="w-full rounded-xl border border-zinc-800 bg-zinc-950 py-2 pl-7 pr-3 text-sm text-zinc-100 placeholder:text-zinc-500 focus:border-purple-500/70 focus:outline-none"
                     />
                   </div>
                   <p className="text-[10px] text-zinc-500">
@@ -352,7 +352,7 @@ export default function ProfilePage() {
                     onChange={(e) => setDisplayName(e.target.value)}
                     placeholder="Your name"
                     maxLength={60}
-                    className="w-full rounded-xl border border-zinc-800 bg-zinc-950 px-3 py-2 text-sm text-zinc-100 placeholder:text-zinc-500 focus:border-rose-500/70 focus:outline-none"
+                    className="w-full rounded-xl border border-zinc-800 bg-zinc-950 px-3 py-2 text-sm text-zinc-100 placeholder:text-zinc-500 focus:border-purple-500/70 focus:outline-none"
                   />
                 </div>
               </div>
@@ -373,14 +373,14 @@ export default function ProfilePage() {
                         onClick={() => setPrivacyMode(mode.value)}
                         className={`flex flex-col items-start gap-1 rounded-xl border p-3 text-left transition ${
                           active
-                            ? "border-rose-500/70 bg-rose-500/15"
+                            ? "border-purple-500/70 bg-purple-500/15"
                             : "border-zinc-800 bg-zinc-950/70 hover:border-zinc-700"
                         }`}
                       >
                         <div className="flex items-center gap-1.5">
                           <Icon
                             className={`h-3.5 w-3.5 ${
-                              active ? "text-rose-400" : "text-zinc-400"
+                              active ? "text-purple-400" : "text-zinc-400"
                             }`}
                           />
                           <span className="text-xs font-semibold text-zinc-100">
@@ -451,12 +451,12 @@ export default function ProfilePage() {
                   checked={privacyMode !== "private" && shareWatchHistory}
                   disabled={privacyMode === "private"}
                   onChange={(e) => setShareWatchHistory(e.target.checked)}
-                  className="h-4 w-4 accent-rose-600"
+                  className="h-4 w-4 accent-purple-600"
                 />
               </label>
 
               {profileError && (
-                <p className="text-xs text-rose-400" role="alert">
+                <p className="text-xs text-purple-400" role="alert">
                   {profileError}
                 </p>
               )}
@@ -467,7 +467,7 @@ export default function ProfilePage() {
               <button
                 type="submit"
                 disabled={!isValidUsername(normalizedPreview) || savingProfile}
-                className="w-full rounded-xl bg-rose-600 py-2.5 text-sm font-semibold text-white transition hover:bg-rose-500 disabled:cursor-not-allowed disabled:opacity-50"
+                className="w-full rounded-xl bg-purple-600 py-2.5 text-sm font-semibold text-white transition hover:bg-purple-500 disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {savingProfile ? "Saving..." : "Save Profile & Privacy"}
               </button>
@@ -492,7 +492,7 @@ export default function ProfilePage() {
                   onChange={(e) => setUserSearch(e.target.value)}
                   placeholder="Search @username..."
                   aria-label="Search users by username"
-                  className="w-full rounded-xl border border-zinc-800 bg-zinc-950 py-2 pl-9 pr-3 text-sm text-zinc-100 placeholder:text-zinc-500 focus:border-rose-500/70 focus:outline-none"
+                  className="w-full rounded-xl border border-zinc-800 bg-zinc-950 py-2 pl-9 pr-3 text-sm text-zinc-100 placeholder:text-zinc-500 focus:border-purple-500/70 focus:outline-none"
                 />
               </div>
 
@@ -533,7 +533,7 @@ export default function ProfilePage() {
                             type="button"
                             disabled={busy}
                             onClick={() => handleRemoveRelation(user.uid, u.uid)}
-                            className="inline-flex items-center gap-1 rounded-xl border border-zinc-700 bg-zinc-900 px-3 py-1.5 text-xs font-medium text-zinc-300 hover:border-rose-500/40 hover:text-rose-300"
+                            className="inline-flex items-center gap-1 rounded-xl border border-zinc-700 bg-zinc-900 px-3 py-1.5 text-xs font-medium text-zinc-300 hover:border-purple-500/40 hover:text-purple-300"
                           >
                             <UserMinus className="h-3.5 w-3.5" />
                             <span>Following</span>
@@ -553,7 +553,7 @@ export default function ProfilePage() {
                             type="button"
                             disabled={busy}
                             onClick={() => handleSendFollow(u.uid)}
-                            className="inline-flex items-center gap-1 rounded-xl bg-rose-600 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-rose-500"
+                            className="inline-flex items-center gap-1 rounded-xl bg-purple-600 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-purple-500"
                           >
                             <UserPlus className="h-3.5 w-3.5" />
                             <span>Follow</span>
@@ -568,7 +568,7 @@ export default function ProfilePage() {
 
             {/* Incoming Follow Requests */}
             {incomingRequests.length > 0 && (
-              <section className="space-y-2.5 rounded-2xl border border-rose-500/30 bg-rose-500/5 p-4">
+              <section className="space-y-2.5 rounded-2xl border border-purple-500/30 bg-purple-500/5 p-4">
                 <h2 className="text-sm font-semibold text-zinc-100">
                   Follow Requests ({incomingRequests.length})
                 </h2>
@@ -603,7 +603,7 @@ export default function ProfilePage() {
                             handleRemoveRelation(req.followerId, user.uid)
                           }
                           aria-label="Decline follow request"
-                          className="rounded-lg border border-zinc-800 bg-zinc-900 p-1.5 text-zinc-400 hover:text-rose-300"
+                          className="rounded-lg border border-zinc-800 bg-zinc-900 p-1.5 text-zinc-400 hover:text-purple-300"
                         >
                           <X className="h-3.5 w-3.5" />
                         </button>
@@ -646,7 +646,7 @@ export default function ProfilePage() {
                           onClick={() =>
                             handleRemoveRelation(rel.followerId, rel.followingId)
                           }
-                          className="text-[11px] text-zinc-500 hover:text-rose-400"
+                          className="text-[11px] text-zinc-500 hover:text-purple-400"
                         >
                           {rel.status === "pending" ? "Cancel" : "Unfollow"}
                         </button>
@@ -679,7 +679,7 @@ export default function ProfilePage() {
                           onClick={() =>
                             handleRemoveRelation(rel.followerId, rel.followingId)
                           }
-                          className="text-[11px] text-zinc-500 hover:text-rose-400"
+                          className="text-[11px] text-zinc-500 hover:text-purple-400"
                         >
                           Remove
                         </button>
@@ -694,7 +694,7 @@ export default function ProfilePage() {
             <section className="space-y-2.5 rounded-2xl border border-zinc-800/90 bg-zinc-900/55 p-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
-                  <Puzzle className="h-4 w-4 text-rose-400" />
+                  <Puzzle className="h-4 w-4 text-purple-400" />
                   <div>
                     <h3 className="text-sm font-semibold text-zinc-100">
                       Desktop Chrome Extension
@@ -714,7 +714,7 @@ export default function ProfilePage() {
                         : "Sign in first to link the extension."
                     );
                   }}
-                  className="rounded-xl border border-zinc-700/80 bg-zinc-950 px-3 py-1.5 text-xs font-semibold text-zinc-200 transition hover:border-rose-500/50 hover:text-white"
+                  className="rounded-xl border border-zinc-700/80 bg-zinc-950 px-3 py-1.5 text-xs font-semibold text-zinc-200 transition hover:border-purple-500/50 hover:text-white"
                 >
                   Link Desktop Extension
                 </button>

@@ -155,14 +155,14 @@ export function VaultFilters({
         <div className="space-y-1.5 border-t border-zinc-800/80 pt-2.5">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-1.5 text-xs font-semibold text-zinc-200">
-              <SlidersHorizontal className="h-3.5 w-3.5 text-rose-400" />
+              <SlidersHorizontal className="h-3.5 w-3.5 text-purple-400" />
               <span>My Category Tags</span>
             </div>
             {filters.selectedCategories.length > 0 && (
               <button
                 type="button"
                 onClick={() => onChange({ ...filters, selectedCategories: [] })}
-                className="text-[11px] font-medium text-rose-400 hover:text-rose-300"
+                className="text-[11px] font-medium text-purple-400 hover:text-purple-300"
               >
                 Clear ({filters.selectedCategories.length})
               </button>
@@ -179,7 +179,7 @@ export function VaultFilters({
                   onClick={() => toggleCategory(cat.slug)}
                   className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-[11px] font-medium transition ${
                     selected
-                      ? "border-rose-500/70 bg-rose-500/20 text-rose-200"
+                      ? "border-purple-500/70 bg-purple-500/20 text-purple-200"
                       : "border-zinc-800 bg-zinc-950/70 text-zinc-400 hover:border-zinc-700 hover:text-zinc-200"
                   }`}
                 >
@@ -242,7 +242,7 @@ export function VaultFilters({
               onChange({ ...filters, sortBy: e.target.value as VaultSortBy })
             }
             aria-label="Sort Vault memories"
-            className="rounded-lg border border-zinc-800 bg-zinc-950 px-2 py-1 text-xs font-medium text-zinc-200 focus:border-rose-500/70 focus:outline-none"
+            className="rounded-lg border border-zinc-800 bg-zinc-950 px-2 py-1 text-xs font-medium text-zinc-200 focus:border-purple-500/70 focus:outline-none"
           >
             <option value="last_watched">Last Watched</option>
             <option value="highest_rated">Highest Rated</option>

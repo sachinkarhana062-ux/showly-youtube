@@ -15,7 +15,11 @@ import {
 } from "lucide-react";
 import { useAuth } from "@/components/AuthProvider";
 import { PrivacyRemarkBadge } from "@/components/PrivacyRemarkBadge";
-import { fetchFriendsActivityFeed } from "@/lib/social";
+import {
+  fetchFollowingAccessStatuses,
+  fetchFriendsActivityFeed,
+  type FollowingAccessStatus,
+} from "@/lib/social";
 import { formatPlaybackSeconds } from "@/lib/youtube";
 import type { FriendActivityItem, FriendActivityType } from "@/types";
 
@@ -44,6 +48,9 @@ export default function FeedPage() {
   const [items, setItems] = useState<FriendActivityItem[]>(() =>
     user ? feedMemoryCache.get(user.uid) || [] : []
   );
+  const [followingStatuses, setFollowingStatuses] = useState<
+    FollowingAccessStatus[]
+  >([]);
   const [loadedUid, setLoadedUid] = useState<string | null>(() =>
     user && feedMemoryCache.has(user.uid) ? user.uid : null
   );
@@ -69,6 +76,12 @@ export default function FeedPage() {
       .finally(() => {
         if (!cancelled) setLoadedUid(uid);
       });
+
+    fetchFollowingAccessStatuses(uid)
+      .then((statuses) => {
+        if (!cancelled) setFollowingStatuses(statuses);
+      })
+      .catch(() => {});
 
     return () => {
       cancelled = true;
@@ -105,7 +118,7 @@ export default function FeedPage() {
         <div className="mx-auto max-w-2xl space-y-3 px-3.5 py-3.5 sm:px-5">
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2.5">
-              <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-rose-600/20 text-rose-400 ring-1 ring-rose-500/30">
+              <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-purple-600/20 text-purple-400 ring-1 ring-purple-500/30">
                 <Users className="h-4 w-4" />
               </div>
               <div>
@@ -188,7 +201,7 @@ export default function FeedPage() {
           </div>
         ) : !user ? (
           <div className="rounded-3xl border border-zinc-800 bg-zinc-900/60 p-6 text-center">
-            <Users className="mx-auto mb-2.5 h-7 w-7 text-rose-400" />
+            <Users className="mx-auto mb-2.5 h-7 w-7 text-purple-400" />
             <h2 className="text-base font-semibold text-zinc-100">
               Sign in to see Friends&apos; Activity
             </h2>
@@ -216,112 +229,137 @@ export default function FeedPage() {
               />
             ))}
           </div>
-        ) : filteredItems.length === 0 ? (
-          <div className="rounded-3xl border border-dashed border-zinc-800 bg-zinc-900/30 p-6 text-center">
-            <UserPlus className="mx-auto mb-2 h-6 w-6 text-zinc-500" />
-            <p className="text-sm font-medium text-zinc-200">
-              {activeItems.length === 0
-                ? "No friend activity yet"
-                : "No activity matches this filter"}
-            </p>
-            <p className="mx-auto mt-1 max-w-md text-xs text-zinc-500">
-              {activeItems.length === 0
-                ? "Search for friends by @username on your Profile tab. Once they accept your follow request (and share with followers), their ratings, notes, and watches appear here."
-                : "Switch back to All to see other shared updates."}
-            </p>
-            {activeItems.length === 0 && (
-              <Link
-                href="/profile"
-                className="mt-4 inline-flex items-center gap-1.5 rounded-xl bg-rose-600 px-4 py-2 text-xs font-semibold text-white transition hover:bg-rose-500"
-              >
-                <UserPlus className="h-3.5 w-3.5" />
-                <span>Find Friends</span>
-              </Link>
-            )}
-          </div>
         ) : (
           <div className="space-y-3">
-            {filteredItems.map((item) => {
-              const videoTimeLabel = formatPlaybackSeconds(
-                item.videoTimestampSec ?? null
-              );
-              return (
-                <Link
-                  key={item.id}
-                  href={`/?v=${item.videoId}`}
-                  className="group block space-y-2.5 rounded-2xl border border-zinc-800/90 bg-zinc-900/65 p-3.5 transition hover:border-zinc-700 hover:bg-zinc-900"
-                >
-                  {/* Actor + Action Header */}
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <div className="flex flex-wrap items-center gap-2 text-xs">
-                      <span className="font-semibold text-zinc-100">
-                        @{item.actor.username}
+            {followingStatuses.length > 0 && (
+              <section className="space-y-2 rounded-2xl border border-zinc-800/80 bg-zinc-900/50 p-3.5">
+                <h2 className="text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
+                  Following Access Remarks ({followingStatuses.length})
+                </h2>
+                <ul className="space-y-1.5">
+                  {followingStatuses.map((st) => (
+                    <li
+                      key={st.profile.uid}
+                      className="flex flex-wrap items-center justify-between gap-2 text-xs"
+                    >
+                      <span className="font-semibold text-zinc-200">
+                        @{st.profile.username}
                       </span>
-                      {item.type === "rating" && (
-                        <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/15 px-2 py-0.5 text-[11px] font-semibold text-amber-300">
-                          <Star className="h-3 w-3 fill-amber-400 text-amber-400" />
-                          Rated {item.ratingScore}/10
+                      <span className="text-[11px] text-zinc-400">
+                        {st.remark}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            )}
+
+            {filteredItems.length === 0 ? (
+              <div className="rounded-3xl border border-dashed border-zinc-800 bg-zinc-900/30 p-6 text-center">
+                <UserPlus className="mx-auto mb-2 h-6 w-6 text-zinc-500" />
+                <p className="text-sm font-medium text-zinc-200">
+                  {activeItems.length === 0
+                    ? "No friend activity yet"
+                    : "No activity matches this filter"}
+                </p>
+                <p className="mx-auto mt-1 max-w-md text-xs text-zinc-500">
+                  {activeItems.length === 0
+                    ? "Search for friends by @username on your Profile tab. Once they accept your follow request (and share with followers), their ratings, notes, and watches appear here."
+                    : "Switch back to All to see other shared updates."}
+                </p>
+                {activeItems.length === 0 && (
+                  <Link
+                    href="/profile"
+                    className="mt-4 inline-flex items-center gap-1.5 rounded-xl bg-purple-600 px-4 py-2 text-xs font-semibold text-white transition hover:bg-purple-500"
+                  >
+                    <UserPlus className="h-3.5 w-3.5" />
+                    <span>Find Friends</span>
+                  </Link>
+                )}
+              </div>
+            ) : (
+              filteredItems.map((item) => {
+                const videoTimeLabel = formatPlaybackSeconds(
+                  item.videoTimestampSec ?? null
+                );
+                return (
+                  <Link
+                    key={item.id}
+                    href={`/?v=${item.videoId}`}
+                    className="group block space-y-2.5 rounded-2xl border border-zinc-800/90 bg-zinc-900/65 p-3.5 transition hover:border-zinc-700 hover:bg-zinc-900"
+                  >
+                    {/* Actor + Action Header */}
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div className="flex flex-wrap items-center gap-2 text-xs">
+                        <span className="font-semibold text-zinc-100">
+                          @{item.actor.username}
                         </span>
-                      )}
-                      {item.type === "note" && (
-                        <span className="inline-flex items-center gap-1 rounded-full bg-rose-500/15 px-2 py-0.5 text-[11px] font-semibold text-rose-300">
-                          <MessageSquareText className="h-3 w-3" />
-                          Shared a note
-                        </span>
-                      )}
-                      {item.type === "watch" && (
-                        <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/15 px-2 py-0.5 text-[11px] font-semibold text-emerald-300">
-                          <History className="h-3 w-3" />
-                          Watched
-                        </span>
-                      )}
+                        {item.type === "rating" && (
+                          <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/15 px-2 py-0.5 text-[11px] font-semibold text-amber-300">
+                            <Star className="h-3 w-3 fill-amber-400 text-amber-400" />
+                            Rated {item.ratingScore}/10
+                          </span>
+                        )}
+                        {item.type === "note" && (
+                          <span className="inline-flex items-center gap-1 rounded-full bg-purple-500/15 px-2 py-0.5 text-[11px] font-semibold text-purple-200">
+                            <MessageSquareText className="h-3 w-3" />
+                            Shared a note
+                          </span>
+                        )}
+                        {item.type === "watch" && (
+                          <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/15 px-2 py-0.5 text-[11px] font-semibold text-emerald-300">
+                            <History className="h-3 w-3" />
+                            Watched
+                          </span>
+                        )}
+                      </div>
+
+                      <span className="text-[11px] text-zinc-500">
+                        {formatRelativeOrDate(item.createdAt)}
+                      </span>
                     </div>
 
-                    <span className="text-[11px] text-zinc-500">
-                      {formatRelativeOrDate(item.createdAt)}
-                    </span>
-                  </div>
+                    {/* Note Content (if note) */}
+                    {item.type === "note" && item.noteContent && (
+                      <div className="rounded-xl border border-zinc-800/80 bg-zinc-950/70 px-3 py-2 text-xs text-zinc-200">
+                        <p className="line-clamp-3 whitespace-pre-wrap leading-relaxed">
+                          {item.noteContent}
+                        </p>
+                        {videoTimeLabel && (
+                          <span className="mt-1 inline-flex items-center gap-1 text-[10px] text-zinc-400">
+                            <Clock className="h-2.5 w-2.5" />
+                            @ {videoTimeLabel}
+                          </span>
+                        )}
+                      </div>
+                    )}
 
-                  {/* Note Content (if note) */}
-                  {item.type === "note" && item.noteContent && (
-                    <div className="rounded-xl border border-zinc-800/80 bg-zinc-950/70 px-3 py-2 text-xs text-zinc-200">
-                      <p className="line-clamp-3 whitespace-pre-wrap leading-relaxed">
-                        {item.noteContent}
-                      </p>
-                      {videoTimeLabel && (
-                        <span className="mt-1 inline-flex items-center gap-1 text-[10px] text-zinc-400">
-                          <Clock className="h-2.5 w-2.5" />
-                          @ {videoTimeLabel}
-                        </span>
-                      )}
-                    </div>
-                  )}
-
-                  {/* Video Card Preview */}
-                  <div className="flex items-center gap-3">
-                    <div className="relative h-14 w-24 shrink-0 overflow-hidden rounded-xl bg-zinc-950">
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img
-                        src={item.videoThumbnail}
-                        alt={item.videoTitle}
-                        className="h-full w-full object-cover transition group-hover:scale-[1.03]"
-                      />
-                      <div className="absolute bottom-1 right-1 flex h-5 w-5 items-center justify-center rounded-full bg-black/75 text-white">
-                        <Play className="h-2.5 w-2.5 fill-white" />
+                    {/* Video Card Preview */}
+                    <div className="flex items-center gap-3">
+                      <div className="relative h-14 w-24 shrink-0 overflow-hidden rounded-xl bg-zinc-950">
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src={item.videoThumbnail}
+                          alt={item.videoTitle}
+                          className="h-full w-full object-cover transition group-hover:scale-[1.03]"
+                        />
+                        <div className="absolute bottom-1 right-1 flex h-5 w-5 items-center justify-center rounded-full bg-black/75 text-white">
+                          <Play className="h-2.5 w-2.5 fill-white" />
+                        </div>
+                      </div>
+                      <div className="min-w-0">
+                        <p className="line-clamp-2 text-xs font-semibold text-zinc-100 group-hover:text-purple-300">
+                          {item.videoTitle}
+                        </p>
+                        <p className="mt-0.5 truncate text-[11px] text-zinc-500">
+                          {item.videoAuthor}
+                        </p>
                       </div>
                     </div>
-                    <div className="min-w-0">
-                      <p className="line-clamp-2 text-xs font-semibold text-zinc-100 group-hover:text-rose-300">
-                        {item.videoTitle}
-                      </p>
-                      <p className="mt-0.5 truncate text-[11px] text-zinc-500">
-                        {item.videoAuthor}
-                      </p>
-                    </div>
-                  </div>
-                </Link>
-              );
-            })}
+                  </Link>
+                );
+              })
+            )}
           </div>
         )}
       </main>

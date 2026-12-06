@@ -245,7 +245,7 @@ export function YouTubePlayer({
             href={watchUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="mt-4 inline-flex items-center gap-2 rounded-xl bg-rose-600 px-4 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-rose-500"
+            className="mt-4 inline-flex items-center gap-2 rounded-xl bg-purple-600 px-4 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-purple-500"
           >
             <span>Watch on YouTube</span>
             <ExternalLink className="h-3.5 w-3.5" />

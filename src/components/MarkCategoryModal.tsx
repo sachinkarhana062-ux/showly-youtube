@@ -174,7 +174,7 @@ export function MarkCategoryModal({
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search categories or type a new one..."
-                className="w-full rounded-xl border border-zinc-700/80 bg-zinc-950 py-2 pl-9 pr-3 text-sm text-zinc-100 placeholder:text-zinc-500 focus:border-rose-500/70 focus:outline-none focus:ring-2 focus:ring-rose-500/20"
+                className="w-full rounded-xl border border-zinc-700/80 bg-zinc-950 py-2 pl-9 pr-3 text-sm text-zinc-100 placeholder:text-zinc-500 focus:border-purple-500/70 focus:outline-none focus:ring-2 focus:ring-purple-500/20"
               />
             </div>
 
@@ -183,15 +183,15 @@ export function MarkCategoryModal({
                 type="button"
                 disabled={creating}
                 onClick={handleCreate}
-                className="flex w-full items-center justify-between rounded-xl border border-rose-500/40 bg-rose-500/10 px-3 py-2 text-left text-xs font-medium text-rose-200 transition hover:bg-rose-500/20 disabled:opacity-50"
+                className="flex w-full items-center justify-between rounded-xl border border-purple-500/40 bg-purple-500/10 px-3 py-2 text-left text-xs font-medium text-purple-200 transition hover:bg-purple-500/20 disabled:opacity-50"
               >
                 <span className="flex items-center gap-1.5">
-                  <Plus className="h-3.5 w-3.5 text-rose-400" />
+                  <Plus className="h-3.5 w-3.5 text-purple-400" />
                   <span>
                     Create <strong>c/{normalizedQuerySlug}</strong>
                   </span>
                 </span>
-                <span className="text-[11px] text-rose-300">
+                <span className="text-[11px] text-purple-300">
                   {creating ? "Creating..." : "New"}
                 </span>
               </button>
@@ -208,7 +208,7 @@ export function MarkCategoryModal({
                     onClick={() => setSelectedSlug(cat.slug)}
                     className={`flex w-full items-center justify-between rounded-xl border px-3 py-2 text-left transition ${
                       isSelected
-                        ? "border-rose-500 bg-rose-500/15"
+                        ? "border-purple-500 bg-purple-500/15"
                         : "border-zinc-800 bg-zinc-950/70 hover:border-zinc-700 hover:bg-zinc-950"
                     }`}
                   >
@@ -228,7 +228,7 @@ export function MarkCategoryModal({
                       )}
                     </div>
                     {isSelected ? (
-                      <Check className="h-4 w-4 shrink-0 text-rose-400" />
+                      <Check className="h-4 w-4 shrink-0 text-purple-400" />
                     ) : alreadyMarked ? (
                       <span className="shrink-0 rounded-full bg-zinc-800 px-2 py-0.5 text-[10px] text-zinc-400">
                         Marked
@@ -261,7 +261,7 @@ export function MarkCategoryModal({
                     onClick={() => setScope(opt.value)}
                     className={`flex flex-col items-center gap-1 rounded-xl border px-2 py-2 text-center transition ${
                       active
-                        ? "border-rose-500/70 bg-rose-500/15 text-rose-200"
+                        ? "border-purple-500/70 bg-purple-500/15 text-purple-200"
                         : "border-zinc-800 bg-zinc-950 text-zinc-400 hover:border-zinc-700 hover:text-zinc-200"
                     }`}
                   >
@@ -290,12 +290,12 @@ export function MarkCategoryModal({
               value={shortNote}
               onChange={(e) => setShortNote(e.target.value)}
               placeholder="e.g., Best visual intuition of gradient descent"
-              className="w-full rounded-xl border border-zinc-700/80 bg-zinc-950 px-3 py-2 text-xs text-zinc-100 placeholder:text-zinc-500 focus:border-rose-500/70 focus:outline-none"
+              className="w-full rounded-xl border border-zinc-700/80 bg-zinc-950 px-3 py-2 text-xs text-zinc-100 placeholder:text-zinc-500 focus:border-purple-500/70 focus:outline-none"
             />
           </div>
 
           {errorMsg && (
-            <p className="text-xs text-rose-400" role="alert">
+            <p className="text-xs text-purple-400" role="alert">
               {errorMsg}
             </p>
           )}
@@ -303,7 +303,7 @@ export function MarkCategoryModal({
           <button
             type="submit"
             disabled={!selectedCategory || saving}
-            className="w-full rounded-xl bg-rose-600 py-2.5 text-sm font-semibold text-white transition hover:bg-rose-500 disabled:cursor-not-allowed disabled:opacity-50"
+            className="w-full rounded-xl bg-purple-600 py-2.5 text-sm font-semibold text-white transition hover:bg-purple-500 disabled:cursor-not-allowed disabled:opacity-50"
           >
             {saving
               ? "Saving Tag..."

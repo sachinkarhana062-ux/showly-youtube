@@ -43,7 +43,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="en"
       className={`${geistSans.variable} ${geistMono.variable} dark h-full antialiased`}
     >
-      <body className="min-h-full bg-zinc-950 font-sans text-zinc-100 selection:bg-rose-500/30 selection:text-rose-200">
+      <body className="min-h-full bg-zinc-950 font-sans text-zinc-100 selection:bg-purple-500/30 selection:text-purple-200">
         <PwaRegister />
         <AuthProvider>
           {children}

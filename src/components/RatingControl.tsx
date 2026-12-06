@@ -112,7 +112,7 @@ export function RatingControl({
                 type="button"
                 disabled={saving}
                 onClick={handleClear}
-                className="mt-4 flex w-full items-center justify-center gap-1.5 rounded-xl border border-zinc-800 py-2 text-xs font-medium text-zinc-400 transition hover:border-rose-500/40 hover:bg-rose-500/10 hover:text-rose-300"
+                className="mt-4 flex w-full items-center justify-center gap-1.5 rounded-xl border border-zinc-800 py-2 text-xs font-medium text-zinc-400 transition hover:border-purple-500/40 hover:bg-purple-500/10 hover:text-purple-300"
               >
                 <Trash2 className="h-3.5 w-3.5" />
                 <span>Remove rating</span>

@@ -142,7 +142,7 @@ function CategoryFeedContent() {
 
         <div className="flex min-w-0 flex-1 flex-col justify-between py-0.5">
           <div>
-            <h3 className="line-clamp-2 text-xs font-semibold leading-snug text-zinc-100 group-hover:text-rose-300 sm:text-sm">
+            <h3 className="line-clamp-2 text-xs font-semibold leading-snug text-zinc-100 group-hover:text-purple-300 sm:text-sm">
               {title}
             </h3>
             <p className="mt-0.5 truncate text-[11px] text-zinc-500">
@@ -187,7 +187,7 @@ function CategoryFeedContent() {
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2">
                 <h1 className="flex items-center gap-1 text-base font-semibold text-zinc-100">
-                  <Hash className="h-4 w-4 text-rose-400" />
+                  <Hash className="h-4 w-4 text-purple-400" />
                   <span>{category?.label || slug}</span>
                 </h1>
                 <span className="rounded-full bg-zinc-900 px-2 py-0.5 font-mono text-[11px] text-zinc-400">
@@ -258,7 +258,7 @@ function CategoryFeedContent() {
             </p>
             <Link
               href="/"
-              className="mt-4 inline-flex rounded-xl bg-rose-600 px-4 py-2 text-xs font-semibold text-white transition hover:bg-rose-500"
+              className="mt-4 inline-flex rounded-xl bg-purple-600 px-4 py-2 text-xs font-semibold text-white transition hover:bg-purple-500"
             >
               Go to Watch &amp; Sign In
             </Link>

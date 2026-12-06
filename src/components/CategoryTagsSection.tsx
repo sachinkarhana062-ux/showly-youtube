@@ -73,9 +73,9 @@ export function CategoryTagsSection({
         <div className="min-w-0">
           <Link
             href={`/c/${tag.categorySlug}`}
-            className="inline-flex items-center gap-1 text-xs font-semibold text-zinc-100 transition hover:text-rose-300"
+            className="inline-flex items-center gap-1 text-xs font-semibold text-zinc-100 transition hover:text-purple-300"
           >
-            <Hash className="h-3 w-3 text-rose-400" />
+            <Hash className="h-3 w-3 text-purple-400" />
             <span className="truncate">{tag.categoryLabel}</span>
           </Link>
           <p className="mt-0.5 font-mono text-[10px] text-zinc-500">
@@ -143,7 +143,7 @@ export function CategoryTagsSection({
           type="button"
           onClick={onOpenMarkModal}
           disabled={!isSignedIn}
-          className="inline-flex items-center gap-1 rounded-xl border border-rose-500/40 bg-rose-500/15 px-3 py-1.5 text-xs font-semibold text-rose-200 transition hover:bg-rose-500/25 disabled:cursor-not-allowed disabled:opacity-50"
+          className="inline-flex items-center gap-1 rounded-xl border border-purple-500/40 bg-purple-500/15 px-3 py-1.5 text-xs font-semibold text-purple-200 transition hover:bg-purple-500/25 disabled:cursor-not-allowed disabled:opacity-50"
         >
           <Plus className="h-3.5 w-3.5" />
           <span>Mark Category</span>
@@ -198,9 +198,9 @@ export function CategoryTagsSection({
                     <div className="flex flex-wrap items-center gap-1.5">
                       <Link
                         href={`/c/${tag.categorySlug}`}
-                        className="inline-flex items-center gap-1 text-xs font-semibold text-zinc-100 transition hover:text-rose-300"
+                        className="inline-flex items-center gap-1 text-xs font-semibold text-zinc-100 transition hover:text-purple-300"
                       >
-                        <Hash className="h-3 w-3 text-rose-400" />
+                        <Hash className="h-3 w-3 text-purple-400" />
                         <span>{tag.categoryLabel}</span>
                       </Link>
                       <span className="inline-flex items-center gap-1 rounded-full border border-zinc-800 bg-zinc-900 px-2 py-0.5 text-[10px] text-zinc-400">
@@ -219,7 +219,7 @@ export function CategoryTagsSection({
                     type="button"
                     onClick={() => onRemoveMyTag(tag.categorySlug)}
                     aria-label={`Remove ${tag.categoryLabel}`}
-                    className="rounded-lg p-1 text-zinc-500 transition hover:bg-zinc-800 hover:text-rose-400"
+                    className="rounded-lg p-1 text-zinc-500 transition hover:bg-zinc-800 hover:text-purple-400"
                   >
                     <Trash2 className="h-3.5 w-3.5" />
                   </button>
@@ -247,9 +247,9 @@ export function CategoryTagsSection({
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <Link
                     href={`/c/${tag.categorySlug}`}
-                    className="inline-flex items-center gap-1 text-xs font-semibold text-zinc-100 transition hover:text-rose-300"
+                    className="inline-flex items-center gap-1 text-xs font-semibold text-zinc-100 transition hover:text-purple-300"
                   >
-                    <Hash className="h-3 w-3 text-rose-400" />
+                    <Hash className="h-3 w-3 text-purple-400" />
                     <span>{tag.categoryLabel}</span>
                   </Link>
                   <span className="text-[11px] font-medium text-zinc-400">

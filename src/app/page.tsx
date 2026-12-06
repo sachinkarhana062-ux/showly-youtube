@@ -10,6 +10,7 @@ import {
   MessageSquareText,
   PlayCircle,
   Sparkles,
+  Star,
   UserPlus,
 } from "lucide-react";
 import { useAuth } from "@/components/AuthProvider";
@@ -43,6 +44,12 @@ import {
   saveUserRating,
   updateWatchLogSharing,
 } from "@/lib/firestore";
+import {
+  fetchFriendsNotesForVideo,
+  fetchFriendsRatingsForVideo,
+  type FriendVideoNote,
+  type FriendVideoRating,
+} from "@/lib/social";
 import {
   fetchCommunityTagsForVideo,
   fetchFollowingVideoTagsForVideo,
@@ -116,6 +123,8 @@ function ShowlyHomeContent() {
   const [followingVideoTags, setFollowingVideoTags] = useState<UserVideoTag[]>([]);
   const [communityTags, setCommunityTags] = useState<VideoTag[]>([]);
   const [myTagVotes, setMyTagVotes] = useState<Record<string, TagVoteValue>>({});
+  const [friendRatings, setFriendRatings] = useState<FriendVideoRating[]>([]);
+  const [friendNotes, setFriendNotes] = useState<FriendVideoNote[]>([]);
   const [markModalOpen, setMarkModalOpen] = useState(false);
   const [savingTag, setSavingTag] = useState(false);
   const [votingSlug, setVotingSlug] = useState<string | null>(null);
@@ -219,6 +228,18 @@ function ShowlyHomeContent() {
       })
       .catch(() => {});
 
+    fetchFriendsRatingsForVideo(user.uid, videoId)
+      .then((fRatings) => {
+        if (!cancelled) setFriendRatings(fRatings);
+      })
+      .catch(() => {});
+
+    fetchFriendsNotesForVideo(user.uid, videoId)
+      .then((fNotes) => {
+        if (!cancelled) setFriendNotes(fNotes);
+      })
+      .catch(() => {});
+
     return () => {
       cancelled = true;
     };
@@ -233,6 +254,8 @@ function ShowlyHomeContent() {
   const activeFollowingTags = user && videoId ? followingVideoTags : [];
   const activeCommunityTags = user && videoId ? communityTags : [];
   const activeMyTagVotes = user && videoId ? myTagVotes : {};
+  const activeFriendRatings = user && videoId ? friendRatings : [];
+  const activeFriendNotes = user && videoId ? friendNotes : [];
   const activeRecentVideos = user ? recentVideos : [];
   const sessionSeconds = sessionState.videoId === videoId ? sessionState.seconds : 0;
   const sessionLogged = sessionState.videoId === videoId ? sessionState.logged : false;
@@ -512,9 +535,9 @@ function ShowlyHomeContent() {
         )}
 
         {user && profileLoaded && !profile && (
-          <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-rose-500/30 bg-rose-500/10 p-3.5">
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-purple-500/30 bg-purple-500/10 p-3.5">
             <div className="flex items-start gap-2.5 text-xs">
-              <UserPlus className="mt-0.5 h-4 w-4 shrink-0 text-rose-400" />
+              <UserPlus className="mt-0.5 h-4 w-4 shrink-0 text-purple-400" />
               <div>
                 <p className="font-semibold text-zinc-100">
                   Claim your @username &amp; privacy settings
@@ -526,7 +549,7 @@ function ShowlyHomeContent() {
             </div>
             <Link
               href="/profile"
-              className="shrink-0 rounded-xl bg-rose-600 px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-rose-500"
+              className="shrink-0 rounded-xl bg-purple-600 px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-purple-500"
             >
               Set Up Profile
             </Link>
@@ -534,7 +557,7 @@ function ShowlyHomeContent() {
         )}
 
         {(authError || actionError) && (
-          <div className="rounded-xl border border-rose-500/30 bg-rose-500/10 px-3.5 py-2.5 text-xs text-rose-300">
+          <div className="rounded-xl border border-purple-500/30 bg-purple-500/10 px-3.5 py-2.5 text-xs text-purple-300">
             {authError || actionError}
           </div>
         )}
@@ -615,10 +638,29 @@ function ShowlyHomeContent() {
                 disabled={!user}
                 className="flex flex-1 items-center justify-center gap-2 rounded-xl border border-zinc-700/80 bg-zinc-900 px-4 py-2.5 text-sm font-semibold text-zinc-100 transition hover:border-zinc-600 hover:bg-zinc-800 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-50"
               >
-                <MessageSquareText className="h-4 w-4 text-rose-400" />
+                <MessageSquareText className="h-4 w-4 text-purple-400" />
                 <span>My Notes</span>
               </button>
             </div>
+
+            {/* Friends' Ratings for this video (Feature 2) */}
+            {activeFriendRatings.length > 0 && (
+              <div className="flex flex-wrap items-center gap-2 rounded-xl border border-zinc-800/80 bg-zinc-900/50 px-3.5 py-2.5">
+                <span className="text-[11px] font-semibold text-zinc-400">
+                  Following rated:
+                </span>
+                {activeFriendRatings.map((fr) => (
+                  <span
+                    key={fr.actor.uid}
+                    className="inline-flex items-center gap-1 rounded-full border border-amber-500/30 bg-amber-500/10 px-2.5 py-0.5 text-[11px] font-medium text-amber-200"
+                  >
+                    <span>@{fr.actor.username}</span>
+                    <Star className="h-2.5 w-2.5 fill-amber-400 text-amber-400" />
+                    <span className="font-bold">{fr.score}/10</span>
+                  </span>
+                ))}
+              </div>
+            )}
 
             {/* Phase 3: Subreddit-Style Categories, Bookmarks & Accuracy Voting */}
             <CategoryTagsSection
@@ -647,6 +689,7 @@ function ShowlyHomeContent() {
             <div ref={notesRef} className="pt-1">
               <NotesSection
                 notes={activeNotes}
+                friendNotes={activeFriendNotes}
                 currentPlaybackSec={currentPlaybackSec}
                 disabled={!user}
                 saving={savingNote}
@@ -665,7 +708,7 @@ function ShowlyHomeContent() {
         ) : (
           <div className="space-y-5 pt-2">
             <div className="rounded-3xl border border-zinc-800/90 bg-gradient-to-b from-zinc-900/90 to-zinc-950 p-6 text-center">
-              <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-rose-600/15 text-rose-400 ring-1 ring-rose-500/30">
+              <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-purple-600/15 text-purple-400 ring-1 ring-purple-500/30">
                 <PlayCircle className="h-6 w-6" />
               </div>
               <h2 className="text-lg font-semibold text-zinc-100">
@@ -684,9 +727,9 @@ function ShowlyHomeContent() {
                     key={sample.id}
                     type="button"
                     onClick={() => handleLoadUrl(sample.id)}
-                    className="inline-flex items-center gap-1.5 rounded-full border border-zinc-700/80 bg-zinc-900 px-3.5 py-1.5 text-xs font-medium text-zinc-200 transition hover:border-rose-500/50 hover:bg-zinc-800"
+                    className="inline-flex items-center gap-1.5 rounded-full border border-zinc-700/80 bg-zinc-900 px-3.5 py-1.5 text-xs font-medium text-zinc-200 transition hover:border-purple-500/50 hover:bg-zinc-800"
                   >
-                    <Sparkles className="h-3 w-3 text-rose-400" />
+                    <Sparkles className="h-3 w-3 text-purple-400" />
                     <span>Try: {sample.label}</span>
                   </button>
                 ))}

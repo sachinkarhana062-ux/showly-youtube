@@ -100,7 +100,7 @@ export default function ExplorePage() {
         <div className="mx-auto max-w-2xl space-y-3 px-3.5 py-3.5 sm:px-5">
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2.5">
-              <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-rose-600/20 text-rose-400 ring-1 ring-rose-500/30">
+              <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-purple-600/20 text-purple-400 ring-1 ring-purple-500/30">
                 <Compass className="h-4 w-4" />
               </div>
               <div>
@@ -129,7 +129,7 @@ export default function ExplorePage() {
                 </>
               ) : (
                 <>
-                  <Plus className="h-3.5 w-3.5 text-rose-400" />
+                  <Plus className="h-3.5 w-3.5 text-purple-400" />
                   <span>New</span>
                 </>
               )}
@@ -144,7 +144,7 @@ export default function ExplorePage() {
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search categories (e.g. philosophy, tech, fitness)..."
               aria-label="Search categories"
-              className="w-full rounded-xl border border-zinc-800 bg-zinc-900/90 py-2 pl-9 pr-3 text-sm text-zinc-100 placeholder:text-zinc-500 focus:border-rose-500/70 focus:outline-none focus:ring-2 focus:ring-rose-500/20"
+              className="w-full rounded-xl border border-zinc-800 bg-zinc-900/90 py-2 pl-9 pr-3 text-sm text-zinc-100 placeholder:text-zinc-500 focus:border-purple-500/70 focus:outline-none focus:ring-2 focus:ring-purple-500/20"
             />
           </div>
         </div>
@@ -165,7 +165,7 @@ export default function ExplorePage() {
                   className={`font-mono text-[11px] ${
                     isValidCategorySlug(previewSlug)
                       ? "text-emerald-400"
-                      : "text-rose-400"
+                      : "text-purple-400"
                   }`}
                 >
                   c/{previewSlug}
@@ -179,7 +179,7 @@ export default function ExplorePage() {
               onChange={(e) => setNewLabel(e.target.value)}
               placeholder="Category name (e.g., Systems & Design)"
               maxLength={48}
-              className="w-full rounded-xl border border-zinc-800 bg-zinc-950 px-3 py-2 text-sm text-zinc-100 placeholder:text-zinc-500 focus:border-rose-500/70 focus:outline-none"
+              className="w-full rounded-xl border border-zinc-800 bg-zinc-950 px-3 py-2 text-sm text-zinc-100 placeholder:text-zinc-500 focus:border-purple-500/70 focus:outline-none"
             />
 
             <input
@@ -188,11 +188,11 @@ export default function ExplorePage() {
               onChange={(e) => setNewDesc(e.target.value)}
               placeholder="Short description (optional)"
               maxLength={140}
-              className="w-full rounded-xl border border-zinc-800 bg-zinc-950 px-3 py-2 text-xs text-zinc-100 placeholder:text-zinc-500 focus:border-rose-500/70 focus:outline-none"
+              className="w-full rounded-xl border border-zinc-800 bg-zinc-950 px-3 py-2 text-xs text-zinc-100 placeholder:text-zinc-500 focus:border-purple-500/70 focus:outline-none"
             />
 
             {errorMsg && (
-              <p className="text-xs text-rose-400" role="alert">
+              <p className="text-xs text-purple-400" role="alert">
                 {errorMsg}
               </p>
             )}
@@ -200,7 +200,7 @@ export default function ExplorePage() {
             <button
               type="submit"
               disabled={!isValidCategorySlug(previewSlug) || creating}
-              className="w-full rounded-xl bg-rose-600 py-2 text-xs font-semibold text-white transition hover:bg-rose-500 disabled:cursor-not-allowed disabled:opacity-50"
+              className="w-full rounded-xl bg-purple-600 py-2 text-xs font-semibold text-white transition hover:bg-purple-500 disabled:cursor-not-allowed disabled:opacity-50"
             >
               {creating ? "Creating..." : "Create Category"}
             </button>
@@ -218,15 +218,15 @@ export default function ExplorePage() {
               >
                 <div className="min-w-0 space-y-1">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="inline-flex items-center gap-1 text-sm font-semibold text-zinc-100 group-hover:text-rose-300">
-                      <Hash className="h-3.5 w-3.5 text-rose-400" />
+                    <span className="inline-flex items-center gap-1 text-sm font-semibold text-zinc-100 group-hover:text-purple-300">
+                      <Hash className="h-3.5 w-3.5 text-purple-400" />
                       {cat.label}
                     </span>
                     <span className="rounded-full bg-zinc-800 px-2 py-0.5 font-mono text-[10px] text-zinc-400">
                       c/{cat.slug}
                     </span>
                     {cat.isCurated && (
-                      <span className="inline-flex items-center gap-0.5 rounded-full border border-rose-500/30 bg-rose-500/10 px-2 py-0.5 text-[10px] font-medium text-rose-300">
+                      <span className="inline-flex items-center gap-0.5 rounded-full border border-purple-500/30 bg-purple-500/10 px-2 py-0.5 text-[10px] font-medium text-purple-300">
                         <Sparkles className="h-2.5 w-2.5" />
                         Curated
                       </span>

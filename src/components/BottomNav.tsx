@@ -30,7 +30,7 @@ function BottomNavInner() {
           key={href}
           href={href}
           className={`flex flex-1 flex-col items-center gap-0.5 rounded-xl py-1 text-[11px] font-medium transition ${
-            active ? "text-rose-400" : "text-zinc-400 hover:text-zinc-200"
+            active ? "text-purple-400" : "text-zinc-400 hover:text-zinc-200"
           }`}
         >
           <Icon className="h-5 w-5" />

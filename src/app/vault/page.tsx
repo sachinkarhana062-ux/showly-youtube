@@ -322,7 +322,7 @@ export default function VaultPage() {
         <div className="mx-auto max-w-2xl space-y-3 px-3.5 py-3.5 sm:px-5">
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2.5">
-              <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-rose-600/20 text-rose-400 ring-1 ring-rose-500/30">
+              <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-purple-600/20 text-purple-400 ring-1 ring-purple-500/30">
                 <Archive className="h-4 w-4" />
               </div>
               <div>
@@ -345,7 +345,7 @@ export default function VaultPage() {
                 <button
                   type="button"
                   onClick={() => setImportOpen(true)}
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-rose-500/40 bg-rose-500/15 px-3 py-1.5 text-xs font-semibold text-rose-200 transition hover:bg-rose-500/25"
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-purple-500/40 bg-purple-500/15 px-3 py-1.5 text-xs font-semibold text-purple-200 transition hover:bg-purple-500/25"
                 >
                   <FileUp className="h-3.5 w-3.5" />
                   <span>Import</span>
@@ -358,7 +358,7 @@ export default function VaultPage() {
                       onClick={() => setExportOpen((prev) => !prev)}
                       className="inline-flex items-center gap-1.5 rounded-xl border border-zinc-700/80 bg-zinc-900 px-3 py-1.5 text-xs font-semibold text-zinc-200 transition hover:border-zinc-600 hover:bg-zinc-800"
                     >
-                      <Download className="h-3.5 w-3.5 text-rose-400" />
+                      <Download className="h-3.5 w-3.5 text-purple-400" />
                       <span>Export</span>
                     </button>
 
@@ -383,7 +383,7 @@ export default function VaultPage() {
                           }}
                           className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-xs font-medium text-zinc-200 hover:bg-zinc-800"
                         >
-                          <FileText className="h-3.5 w-3.5 text-rose-400" />
+                          <FileText className="h-3.5 w-3.5 text-purple-400" />
                           <span>Export Vault (Markdown)</span>
                         </button>
                       </div>
@@ -402,7 +402,7 @@ export default function VaultPage() {
               onChange={(e) => setSearchInput(e.target.value)}
               placeholder="Fuzzy-search titles, old notes, categories, or cues..."
               aria-label="Search Memory Vault"
-              className="w-full rounded-xl border border-zinc-800 bg-zinc-900/90 py-2 pl-9 pr-9 text-sm text-zinc-100 placeholder:text-zinc-500 focus:border-rose-500/70 focus:outline-none focus:ring-2 focus:ring-rose-500/20"
+              className="w-full rounded-xl border border-zinc-800 bg-zinc-900/90 py-2 pl-9 pr-9 text-sm text-zinc-100 placeholder:text-zinc-500 focus:border-purple-500/70 focus:outline-none focus:ring-2 focus:ring-purple-500/20"
             />
             {searchInput && (
               <button
@@ -420,7 +420,7 @@ export default function VaultPage() {
 
       <main className="mx-auto max-w-2xl space-y-4 px-3.5 pt-4 sm:px-5">
         {loadError && (
-          <div className="rounded-xl border border-rose-500/30 bg-rose-500/10 px-3.5 py-2.5 text-xs text-rose-300">
+          <div className="rounded-xl border border-purple-500/30 bg-purple-500/10 px-3.5 py-2.5 text-xs text-purple-300">
             {loadError}
           </div>
         )}
@@ -436,7 +436,7 @@ export default function VaultPage() {
           </div>
         ) : !user ? (
           <div className="rounded-3xl border border-zinc-800 bg-zinc-900/60 p-6 text-center">
-            <Archive className="mx-auto mb-2.5 h-7 w-7 text-rose-400" />
+            <Archive className="mx-auto mb-2.5 h-7 w-7 text-purple-400" />
             <h2 className="text-base font-semibold text-zinc-100">
               Sign in to open your Memory Vault
             </h2>
@@ -457,7 +457,7 @@ export default function VaultPage() {
               ) : (
                 <Link
                   href="/"
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-rose-600 px-4 py-2 text-xs font-semibold text-white transition hover:bg-rose-500"
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-purple-600 px-4 py-2 text-xs font-semibold text-white transition hover:bg-purple-500"
                 >
                   <span>Go to Watch</span>
                 </Link>
@@ -492,7 +492,7 @@ export default function VaultPage() {
                 </p>
                 <Link
                   href="/"
-                  className="mt-4 inline-flex rounded-xl bg-rose-600 px-4 py-2 text-xs font-semibold text-white transition hover:bg-rose-500"
+                  className="mt-4 inline-flex rounded-xl bg-purple-600 px-4 py-2 text-xs font-semibold text-white transition hover:bg-purple-500"
                 >
                   Load a Video
                 </Link>
@@ -543,7 +543,7 @@ export default function VaultPage() {
 
                         <div className="flex min-w-0 flex-1 flex-col justify-between">
                           <div>
-                            <h3 className="line-clamp-2 text-xs font-semibold leading-snug text-zinc-100 group-hover:text-rose-300 sm:text-sm">
+                            <h3 className="line-clamp-2 text-xs font-semibold leading-snug text-zinc-100 group-hover:text-purple-300 sm:text-sm">
                               {entry.title}
                             </h3>
                             <p className="mt-0.5 truncate text-[11px] text-zinc-500">
@@ -580,7 +580,7 @@ export default function VaultPage() {
                               key={t.id}
                               className="inline-flex items-center gap-0.5 rounded-full border border-zinc-800 bg-zinc-950 px-2 py-0.5 text-[10px] text-zinc-300"
                             >
-                              <Hash className="h-2.5 w-2.5 text-rose-400" />
+                              <Hash className="h-2.5 w-2.5 text-purple-400" />
                               {t.categoryLabel}
                             </span>
                           ))}

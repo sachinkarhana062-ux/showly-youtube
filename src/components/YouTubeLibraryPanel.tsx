@@ -120,7 +120,7 @@ export function YouTubeLibraryPanel({
     <section className="space-y-3 rounded-2xl border border-zinc-800/90 bg-zinc-900/55 p-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
-          <Clapperboard className="h-4 w-4 text-rose-500" />
+          <Clapperboard className="h-4 w-4 text-purple-400" />
           <div>
             <h3 className="text-sm font-semibold text-zinc-100">
               My YouTube Library
@@ -145,7 +145,7 @@ export function YouTubeLibraryPanel({
           <button
             type="button"
             onClick={handleConnect}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-rose-600 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-rose-500"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-purple-600 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-purple-500"
           >
             <Clapperboard className="h-3.5 w-3.5" />
             <span>Connect YouTube</span>
@@ -258,7 +258,7 @@ export function YouTubeLibraryPanel({
                 <button
                   type="button"
                   onClick={() => setSelectedPlaylist(null)}
-                  className="inline-flex items-center gap-1 text-xs font-medium text-rose-400 hover:text-rose-300"
+                  className="inline-flex items-center gap-1 text-xs font-medium text-purple-400 hover:text-purple-300"
                 >
                   <ChevronLeft className="h-3.5 w-3.5" />
                   <span>Back to Playlists ({selectedPlaylist.title})</span>
@@ -288,7 +288,7 @@ export function YouTubeLibraryPanel({
                         key={v.videoId}
                         type="button"
                         onClick={() => onSelectVideo(v.videoId)}
-                        className="group flex items-center gap-2.5 rounded-xl border border-zinc-800 bg-zinc-950/75 p-2 text-left transition hover:border-rose-500/40 hover:bg-zinc-900"
+                        className="group flex items-center gap-2.5 rounded-xl border border-zinc-800 bg-zinc-950/75 p-2 text-left transition hover:border-purple-500/40 hover:bg-zinc-900"
                       >
                         <div className="relative h-14 w-24 shrink-0 overflow-hidden rounded-lg bg-zinc-900">
                           {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -302,7 +302,7 @@ export function YouTubeLibraryPanel({
                           </div>
                         </div>
                         <div className="min-w-0">
-                          <p className="line-clamp-2 text-xs font-semibold text-zinc-100 group-hover:text-rose-300">
+                          <p className="line-clamp-2 text-xs font-semibold text-zinc-100 group-hover:text-purple-300">
                             {v.title}
                           </p>
                           <p className="mt-0.5 truncate text-[11px] text-zinc-500">

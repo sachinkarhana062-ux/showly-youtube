@@ -301,6 +301,166 @@ function canViewerSeeActivity(profile: UserProfile, viewerUid: string): boolean 
   return false;
 }
 
+export interface FollowingAccessStatus {
+  profile: UserProfile;
+  canViewActivity: boolean;
+  remark: string;
+}
+
+export interface FriendVideoRating {
+  actor: UserProfile;
+  score: number;
+  updatedAt: Date;
+}
+
+export interface FriendVideoNote {
+  id: string;
+  actor: UserProfile;
+  content: string;
+  videoTimestampSec: number | null;
+  createdAt: Date;
+}
+
+export function getPrivacyRemarkText(
+  profile: UserProfile,
+  canViewActivity: boolean
+): string {
+  if (profile.privacyMode === "private") {
+    return "Restricted full access for privacy reasons (Private)";
+  }
+  if (profile.privacyMode === "selected_only") {
+    return canViewActivity
+      ? "Allowed selected friends only (partial access for privacy)"
+      : "Restricted access to selected friends only";
+  }
+  if (!profile.shareWatchHistory) {
+    return "Allowed ratings & notes only (restricted watch history for privacy)";
+  }
+  return "Allowed full follower access";
+}
+
+export async function fetchFollowingAccessStatuses(
+  viewerUid: string
+): Promise<FollowingAccessStatus[]> {
+  if (!db) return [];
+  const followSnap = await getDocs(
+    query(
+      collection(db, "follows"),
+      where("followerId", "==", viewerUid),
+      where("status", "==", "accepted")
+    )
+  );
+  const followingUids = followSnap.docs
+    .map((d) => String(d.data().followingId || ""))
+    .filter(Boolean);
+  if (followingUids.length === 0) return [];
+
+  const profiles = await Promise.all(
+    followingUids.map((uid) => fetchUserProfile(uid))
+  );
+
+  return profiles
+    .filter((p): p is UserProfile => p !== null)
+    .map((profile) => {
+      const canView = canViewerSeeActivity(profile, viewerUid);
+      return {
+        profile,
+        canViewActivity: canView,
+        remark: getPrivacyRemarkText(profile, canView),
+      };
+    });
+}
+
+/**
+ * Fetches 0-10 ratings from allowed followed friends for a specific video.
+ */
+export async function fetchFriendsRatingsForVideo(
+  viewerUid: string,
+  videoId: string
+): Promise<FriendVideoRating[]> {
+  if (!db) return [];
+  const firestore = db;
+  const statuses = await fetchFollowingAccessStatuses(viewerUid);
+  const allowed = statuses.filter((s) => s.canViewActivity).map((s) => s.profile);
+  if (allowed.length === 0) return [];
+
+  const results: FriendVideoRating[] = [];
+  await Promise.all(
+    allowed.map(async (friend) => {
+      try {
+        const snap = await getDocs(
+          query(
+            collection(firestore, "ratings"),
+            where("userId", "==", friend.uid),
+            where("videoId", "==", videoId)
+          )
+        );
+        for (const d of snap.docs) {
+          const data = d.data();
+          results.push({
+            actor: friend,
+            score: Number(data.score),
+            updatedAt: toDate(data.updatedAt),
+          });
+        }
+      } catch {
+        // Skip if friend's privacy changed mid-fetch
+      }
+    })
+  );
+
+  results.sort((a, b) => b.score - a.score);
+  return results;
+}
+
+/**
+ * Fetches follower-only reflections from allowed followed friends for a specific video.
+ */
+export async function fetchFriendsNotesForVideo(
+  viewerUid: string,
+  videoId: string
+): Promise<FriendVideoNote[]> {
+  if (!db) return [];
+  const firestore = db;
+  const statuses = await fetchFollowingAccessStatuses(viewerUid);
+  const allowed = statuses.filter((s) => s.canViewActivity).map((s) => s.profile);
+  if (allowed.length === 0) return [];
+
+  const results: FriendVideoNote[] = [];
+  await Promise.all(
+    allowed.map(async (friend) => {
+      try {
+        const snap = await getDocs(
+          query(
+            collection(firestore, "notes"),
+            where("userId", "==", friend.uid),
+            where("videoId", "==", videoId),
+            where("visibility", "==", "followers_only")
+          )
+        );
+        for (const d of snap.docs) {
+          const data = d.data();
+          results.push({
+            id: d.id,
+            actor: friend,
+            content: String(data.content || ""),
+            videoTimestampSec:
+              typeof data.videoTimestampSec === "number"
+                ? data.videoTimestampSec
+                : null,
+            createdAt: toDate(data.createdAt),
+          });
+        }
+      } catch {
+        // Skip if friend's privacy changed mid-fetch
+      }
+    })
+  );
+
+  results.sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
+  return results;
+}
+
 /**
  * Loads the Friends' Activity Feed (ratings, follower-only notes, and shared watch logs)
  * from accepted followings whose privacy settings allow `viewerUid`.

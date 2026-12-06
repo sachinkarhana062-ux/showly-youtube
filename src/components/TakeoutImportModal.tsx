@@ -93,7 +93,7 @@ export function TakeoutImportModal({
       >
         <div className="mb-3 flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <History className="h-4 w-4 text-rose-400" />
+            <History className="h-4 w-4 text-purple-400" />
             <h2 className="text-base font-semibold text-zinc-100">
               Import Google Takeout History
             </h2>
@@ -116,7 +116,7 @@ export function TakeoutImportModal({
                 href="https://takeout.google.com/"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="font-semibold text-rose-400 underline"
+                className="font-semibold text-purple-400 underline"
               >
                 takeout.google.com
               </a>{" "}
@@ -134,8 +134,8 @@ export function TakeoutImportModal({
             </li>
           </ol>
 
-          <label className="flex cursor-pointer flex-col items-center justify-center gap-2 rounded-2xl border border-dashed border-zinc-700 bg-zinc-950/60 p-5 text-center transition hover:border-rose-500/60">
-            <FileUp className="h-6 w-6 text-rose-400" />
+          <label className="flex cursor-pointer flex-col items-center justify-center gap-2 rounded-2xl border border-dashed border-zinc-700 bg-zinc-950/60 p-5 text-center transition hover:border-purple-500/60">
+            <FileUp className="h-6 w-6 text-purple-400" />
             <span className="text-xs font-semibold text-zinc-200">
               {fileName || "Choose watch-history.json or watch-history.html"}
             </span>
@@ -153,7 +153,7 @@ export function TakeoutImportModal({
           {parsed.length > 0 && (
             <div className="space-y-3 rounded-xl border border-zinc-800 bg-zinc-950/80 p-3">
               <p className="text-xs font-medium text-zinc-200">
-                Found <strong className="text-rose-300">{parsed.length}</strong>{" "}
+                Found <strong className="text-purple-300">{parsed.length}</strong>{" "}
                 YouTube watch entries.
               </p>
 
@@ -169,7 +169,7 @@ export function TakeoutImportModal({
                     onClick={() => setMaxEntries(opt.val)}
                     className={`rounded-full border px-2.5 py-1 text-[11px] font-medium ${
                       maxEntries === opt.val
-                        ? "border-rose-500 bg-rose-500/20 text-rose-200"
+                        ? "border-purple-500 bg-purple-500/20 text-purple-200"
                         : "border-zinc-800 bg-zinc-900 text-zinc-400"
                     }`}
                   >
@@ -182,7 +182,7 @@ export function TakeoutImportModal({
 
           {progress && importing && (
             <div className="flex items-center gap-2 text-xs text-zinc-300">
-              <Loader2 className="h-4 w-4 animate-spin text-rose-400" />
+              <Loader2 className="h-4 w-4 animate-spin text-purple-400" />
               <span>
                 Importing {progress.done} / {progress.total} entries...
               </span>
@@ -190,7 +190,7 @@ export function TakeoutImportModal({
           )}
 
           {errorMsg && (
-            <p className="text-xs text-rose-400" role="alert">
+            <p className="text-xs text-purple-400" role="alert">
               {errorMsg}
             </p>
           )}
@@ -206,7 +206,7 @@ export function TakeoutImportModal({
             type="button"
             disabled={parsed.length === 0 || importing}
             onClick={handleImport}
-            className="w-full rounded-xl bg-rose-600 py-2.5 text-sm font-semibold text-white transition hover:bg-rose-500 disabled:cursor-not-allowed disabled:opacity-50"
+            className="w-full rounded-xl bg-purple-600 py-2.5 text-sm font-semibold text-white transition hover:bg-purple-500 disabled:cursor-not-allowed disabled:opacity-50"
           >
             {importing ? "Importing..." : "Import Into My Vault"}
           </button>

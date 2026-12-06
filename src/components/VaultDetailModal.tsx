@@ -220,7 +220,7 @@ export function VaultDetailModal({
 
           <Link
             href={`/?v=${entry.videoId}`}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-rose-600 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-rose-500"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-purple-600 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-purple-500"
           >
             <Play className="h-3 w-3 fill-white" />
             <span>Open in Player</span>
@@ -272,9 +272,9 @@ export function VaultDetailModal({
                     </div>
 
                     {/* Now */}
-                    <div className="rounded-2xl border border-rose-500/35 bg-rose-500/5 p-3.5">
+                    <div className="rounded-2xl border border-purple-500/35 bg-purple-500/5 p-3.5">
                       <div className="mb-2 flex items-center justify-between gap-2">
-                        <span className="rounded-md bg-rose-500/20 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-rose-300">
+                        <span className="rounded-md bg-purple-500/20 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-purple-300">
                           Now (Latest)
                         </span>
                         {(typeof latestNote.ratingSnapshot === "number" ||
@@ -361,7 +361,7 @@ export function VaultDetailModal({
                                   Private
                                 </span>
                               ) : (
-                                <span className="inline-flex items-center gap-1 rounded-full bg-rose-500/15 px-2 py-0.5 text-[10px] font-medium text-rose-300">
+                                <span className="inline-flex items-center gap-1 rounded-full bg-purple-500/15 px-2 py-0.5 text-[10px] font-medium text-purple-300">
                                   <Users className="h-2.5 w-2.5" />
                                   Followers
                                 </span>
@@ -400,9 +400,9 @@ export function VaultDetailModal({
               <button
                 type="button"
                 onClick={() => setComposerOpen(true)}
-                className="flex w-full items-center justify-center gap-1.5 rounded-xl border border-zinc-700/80 bg-zinc-950 py-2 text-xs font-semibold text-zinc-200 transition hover:border-rose-500/50 hover:text-rose-200"
+                className="flex w-full items-center justify-center gap-1.5 rounded-xl border border-zinc-700/80 bg-zinc-950 py-2 text-xs font-semibold text-zinc-200 transition hover:border-purple-500/50 hover:text-purple-200"
               >
-                <MessageSquarePlus className="h-3.5 w-3.5 text-rose-400" />
+                <MessageSquarePlus className="h-3.5 w-3.5 text-purple-400" />
                 <span>Add New Reflection</span>
               </button>
             ) : (
@@ -413,7 +413,7 @@ export function VaultDetailModal({
                   onChange={(e) => setReflectionText(e.target.value)}
                   placeholder="How has your thinking on this video changed?"
                   maxLength={5000}
-                  className="w-full rounded-xl border border-zinc-700/80 bg-zinc-950 p-2.5 text-xs text-zinc-100 placeholder:text-zinc-500 focus:border-rose-500/70 focus:outline-none"
+                  className="w-full rounded-xl border border-zinc-700/80 bg-zinc-950 p-2.5 text-xs text-zinc-100 placeholder:text-zinc-500 focus:border-purple-500/70 focus:outline-none"
                 />
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="inline-flex rounded-lg border border-zinc-800 bg-zinc-950 p-0.5">
@@ -434,7 +434,7 @@ export function VaultDetailModal({
                       onClick={() => setVisibility("followers_only")}
                       className={`inline-flex items-center gap-1 rounded-md px-2 py-1 text-[11px] font-medium ${
                         visibility === "followers_only"
-                          ? "bg-rose-500/20 text-rose-300"
+                          ? "bg-purple-500/20 text-purple-300"
                           : "text-zinc-400"
                       }`}
                     >
@@ -454,7 +454,7 @@ export function VaultDetailModal({
                     <button
                       type="submit"
                       disabled={!reflectionText.trim() || saving}
-                      className="rounded-xl bg-rose-600 px-3.5 py-1.5 text-xs font-semibold text-white transition hover:bg-rose-500 disabled:opacity-50"
+                      className="rounded-xl bg-purple-600 px-3.5 py-1.5 text-xs font-semibold text-white transition hover:bg-purple-500 disabled:opacity-50"
                     >
                       {saving ? "Saving..." : "Save Reflection"}
                     </button>
