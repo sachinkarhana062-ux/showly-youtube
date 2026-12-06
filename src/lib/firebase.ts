@@ -28,6 +28,7 @@ let app: FirebaseApp | null = null;
 let auth: Auth | null = null;
 let db: Firestore | null = null;
 let googleProvider: GoogleAuthProvider | null = null;
+let youtubeProvider: GoogleAuthProvider | null = null;
 
 function initFirestoreClient(firebaseApp: FirebaseApp): Firestore {
   if (typeof window === "undefined") {
@@ -51,6 +52,13 @@ if (isFirebaseConfigured) {
   db = initFirestoreClient(app);
   googleProvider = new GoogleAuthProvider();
   googleProvider.setCustomParameters({ prompt: "select_account" });
+
+  youtubeProvider = new GoogleAuthProvider();
+  youtubeProvider.addScope("https://www.googleapis.com/auth/youtube.readonly");
+  youtubeProvider.setCustomParameters({
+    prompt: "consent",
+    include_granted_scopes: "true",
+  });
 }
 
-export { app, auth, db, googleProvider };
+export { app, auth, db, googleProvider, youtubeProvider };

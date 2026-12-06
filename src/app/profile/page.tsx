@@ -6,6 +6,7 @@ import {
   Clock,
   Lock,
   LogIn,
+  Puzzle,
   Search,
   User,
   UserCheck,
@@ -61,8 +62,10 @@ export default function ProfilePage() {
     loading: authLoading,
     isConfigured,
     signInWithGoogle,
+    syncDesktopExtension,
     setProfileState,
   } = useAuth();
+  const [extNotice, setExtNotice] = useState<string | null>(null);
 
   const [username, setUsername] = useState("");
   const [displayName, setDisplayName] = useState("");
@@ -686,6 +689,40 @@ export default function ProfilePage() {
                 )}
               </section>
             </div>
+
+            {/* Desktop Chrome Extension Sync */}
+            <section className="space-y-2.5 rounded-2xl border border-zinc-800/90 bg-zinc-900/55 p-4">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex items-center gap-2">
+                  <Puzzle className="h-4 w-4 text-rose-400" />
+                  <div>
+                    <h3 className="text-sm font-semibold text-zinc-100">
+                      Desktop Chrome Extension
+                    </h3>
+                    <p className="text-[11px] text-zinc-500">
+                      Passively log videos watched on youtube.com (30s+)
+                    </p>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    const ok = syncDesktopExtension();
+                    setExtNotice(
+                      ok
+                        ? "Session broadcast to the Showly Chrome Extension! Check the extension icon to confirm Connected."
+                        : "Sign in first to link the extension."
+                    );
+                  }}
+                  className="rounded-xl border border-zinc-700/80 bg-zinc-950 px-3 py-1.5 text-xs font-semibold text-zinc-200 transition hover:border-rose-500/50 hover:text-white"
+                >
+                  Link Desktop Extension
+                </button>
+              </div>
+              {extNotice && (
+                <p className="text-xs text-emerald-400">{extNotice}</p>
+              )}
+            </section>
           </>
         )}
       </main>

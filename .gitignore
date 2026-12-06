@@ -30,15 +30,20 @@ yarn-debug.log*
 yarn-error.log*
 .pnpm-debug.log*
 
-# env files (can opt-in for committing if needed)
+# env files (keep .env.local.example tracked)
 .env*
+!.env.local.example
 
 # vercel
 .vercel
 
+# android build artifacts & keystores
+android/.gradle/
+android/app/build/
+android/build/
+android/keystore.jks
+*.apk
+
 # typescript
 *.tsbuildinfo
 next-env.d.ts
-
-.vercel
-.env*

@@ -20,6 +20,7 @@ import { PrivacyRemarkBadge } from "@/components/PrivacyRemarkBadge";
 import { RatingControl } from "@/components/RatingControl";
 import { TopSearchBar } from "@/components/TopSearchBar";
 import { WatchHistoryBar } from "@/components/WatchHistoryBar";
+import { YouTubeLibraryPanel } from "@/components/YouTubeLibraryPanel";
 import {
   YouTubePlayer,
   preloadYouTubeIframeAPI,
@@ -727,6 +728,8 @@ function ShowlyHomeContent() {
                 </div>
               </section>
             )}
+
+            <YouTubeLibraryPanel onSelectVideo={(vid) => handleLoadUrl(vid)} />
           </div>
         )}
       </main>

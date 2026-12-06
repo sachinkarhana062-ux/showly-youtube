@@ -1,0 +1,41 @@
+{
+  "manifest_version": 3,
+  "name": "Showly for YouTube — Auto Watch Sync",
+  "version": "1.0.0",
+  "description": "Passively logs YouTube videos you watch for 30+ seconds directly into your Showly Memory Vault.",
+  "permissions": ["storage"],
+  "host_permissions": [
+    "https://www.youtube.com/*",
+    "https://showly-youtube.vercel.app/*",
+    "http://localhost:3000/*",
+    "https://securetoken.googleapis.com/*",
+    "https://firestore.googleapis.com/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": ["https://www.youtube.com/*"],
+      "js": ["youtube-tracker.js"],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": [
+        "https://showly-youtube.vercel.app/*",
+        "http://localhost:3000/*"
+      ],
+      "js": ["bridge.js"],
+      "run_at": "document_idle"
+    }
+  ],
+  "action": {
+    "default_popup": "popup.html",
+    "default_icon": {
+      "128": "icon-128.png"
+    }
+  },
+  "icons": {
+    "128": "icon-128.png"
+  }
+}

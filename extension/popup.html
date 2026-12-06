@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Showly YT Auto-Sync</title>
+    <style>
+      body {
+        width: 290px;
+        margin: 0;
+        padding: 14px;
+        background: #09090b;
+        color: #f4f4f5;
+        font-family: system-ui, -apple-system, sans-serif;
+      }
+      .title {
+        font-size: 14px;
+        font-weight: 700;
+        margin: 0 0 4px;
+      }
+      .sub {
+        font-size: 11px;
+        color: #a1a1aa;
+        margin: 0 0 12px;
+      }
+      .card {
+        background: #18181b;
+        border: 1px solid #27272a;
+        border-radius: 10px;
+        padding: 10px;
+        font-size: 12px;
+        margin-bottom: 10px;
+      }
+      .pill {
+        display: inline-block;
+        padding: 2px 8px;
+        border-radius: 999px;
+        font-size: 10px;
+        font-weight: 600;
+      }
+      .ok {
+        background: rgba(16, 185, 129, 0.15);
+        color: #6ee7b7;
+      }
+      .warn {
+        background: rgba(245, 158, 11, 0.15);
+        color: #fcd34d;
+      }
+      a.btn {
+        display: block;
+        text-align: center;
+        background: #e11d48;
+        color: #fff;
+        text-decoration: none;
+        padding: 8px 12px;
+        border-radius: 8px;
+        font-size: 12px;
+        font-weight: 600;
+      }
+    </style>
+  </head>
+  <body>
+    <h1 class="title">Showly for YouTube</h1>
+    <p class="sub">Passive desktop watch sync (30s+)</p>
+
+    <div class="card" id="status-card">Loading status...</div>
+    <div class="card" id="last-card" style="display: none"></div>
+
+    <a
+      class="btn"
+      href="https://showly-youtube.vercel.app/profile"
+      target="_blank"
+      rel="noopener noreferrer"
+    >
+      Open Showly Profile
+    </a>
+    <script src="popup.js"></script>
+  </body>
+</html>

@@ -8,6 +8,7 @@ import {
   Download,
   FileJson,
   FileText,
+  FileUp,
   Hash,
   LogIn,
   MessageSquareText,
@@ -17,6 +18,7 @@ import {
   X,
 } from "lucide-react";
 import { useAuth } from "@/components/AuthProvider";
+import { TakeoutImportModal } from "@/components/TakeoutImportModal";
 import { VaultDetailModal } from "@/components/VaultDetailModal";
 import { VaultFilters, type VaultFilterState } from "@/components/VaultFilters";
 import { addVideoNote } from "@/lib/firestore";
@@ -100,6 +102,7 @@ export default function VaultPage() {
   const [filters, setFilters] = useState<VaultFilterState>(DEFAULT_FILTERS);
   const [selectedVideoId, setSelectedVideoId] = useState<string | null>(null);
   const [exportOpen, setExportOpen] = useState(false);
+  const [importOpen, setImportOpen] = useState(false);
 
   const loadingVault = Boolean(
     user && loadedUid !== user.uid && !vaultMemoryCache.has(user.uid)
@@ -337,41 +340,54 @@ export default function VaultPage() {
               </div>
             </div>
 
-            {user && activeEntries.length > 0 && (
-              <div className="relative">
+            {user && (
+              <div className="flex items-center gap-1.5">
                 <button
                   type="button"
-                  onClick={() => setExportOpen((prev) => !prev)}
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-zinc-700/80 bg-zinc-900 px-3 py-1.5 text-xs font-semibold text-zinc-200 transition hover:border-zinc-600 hover:bg-zinc-800"
+                  onClick={() => setImportOpen(true)}
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-rose-500/40 bg-rose-500/15 px-3 py-1.5 text-xs font-semibold text-rose-200 transition hover:bg-rose-500/25"
                 >
-                  <Download className="h-3.5 w-3.5 text-rose-400" />
-                  <span>Export</span>
+                  <FileUp className="h-3.5 w-3.5" />
+                  <span>Import</span>
                 </button>
 
-                {exportOpen && (
-                  <div className="absolute right-0 mt-1.5 w-48 overflow-hidden rounded-xl border border-zinc-700/80 bg-zinc-900 p-1 shadow-xl">
+                {activeEntries.length > 0 && (
+                  <div className="relative">
                     <button
                       type="button"
-                      onClick={() => {
-                        downloadVaultBackup(activeEntries, "json");
-                        setExportOpen(false);
-                      }}
-                      className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-xs font-medium text-zinc-200 hover:bg-zinc-800"
+                      onClick={() => setExportOpen((prev) => !prev)}
+                      className="inline-flex items-center gap-1.5 rounded-xl border border-zinc-700/80 bg-zinc-900 px-3 py-1.5 text-xs font-semibold text-zinc-200 transition hover:border-zinc-600 hover:bg-zinc-800"
                     >
-                      <FileJson className="h-3.5 w-3.5 text-amber-400" />
-                      <span>Export Vault (JSON)</span>
+                      <Download className="h-3.5 w-3.5 text-rose-400" />
+                      <span>Export</span>
                     </button>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        downloadVaultBackup(activeEntries, "markdown");
-                        setExportOpen(false);
-                      }}
-                      className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-xs font-medium text-zinc-200 hover:bg-zinc-800"
-                    >
-                      <FileText className="h-3.5 w-3.5 text-rose-400" />
-                      <span>Export Vault (Markdown)</span>
-                    </button>
+
+                    {exportOpen && (
+                      <div className="absolute right-0 mt-1.5 w-48 overflow-hidden rounded-xl border border-zinc-700/80 bg-zinc-900 p-1 shadow-xl">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            downloadVaultBackup(activeEntries, "json");
+                            setExportOpen(false);
+                          }}
+                          className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-xs font-medium text-zinc-200 hover:bg-zinc-800"
+                        >
+                          <FileJson className="h-3.5 w-3.5 text-amber-400" />
+                          <span>Export Vault (JSON)</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            downloadVaultBackup(activeEntries, "markdown");
+                            setExportOpen(false);
+                          }}
+                          className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-xs font-medium text-zinc-200 hover:bg-zinc-800"
+                        >
+                          <FileText className="h-3.5 w-3.5 text-rose-400" />
+                          <span>Export Vault (Markdown)</span>
+                        </button>
+                      </div>
+                    )}
                   </div>
                 )}
               </div>
@@ -607,6 +623,20 @@ export default function VaultPage() {
         onClose={() => setSelectedVideoId(null)}
         onAddReflection={handleAddReflection}
       />
+
+      {user && (
+        <TakeoutImportModal
+          open={importOpen}
+          uid={user.uid}
+          onClose={() => setImportOpen(false)}
+          onImportComplete={async () => {
+            const refreshed = await fetchUserVaultEntries(user.uid);
+            vaultMemoryCache.set(user.uid, refreshed);
+            setEntries(refreshed);
+            setLoadedUid(user.uid);
+          }}
+        />
+      )}
     </div>
   );
 }

@@ -1,36 +1,65 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Showly for YouTube
 
-## Getting Started
+A personal YouTube memory log, thought-evolution vault, and social wrapper inspired by Showly—built with **Next.js (App Router, TypeScript, Tailwind CSS)**, **Firebase (Google Auth + Cloud Firestore)**, an **Android APK wrapper**, and a **Chrome Auto-Sync Extension**.
 
-First, run the development server:
+- **Live Web App / PWA:** https://showly-youtube.vercel.app
+- **Download Android APK:** Check [GitHub Releases](https://github.com/sachinkarhana062-ux/showly-youtube/releases) for `showly-youtube.apk`
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+---
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Features
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+1. **Core Player & Automatic Watch Log (`/`)**
+   - Paste any YouTube URL/ID or share directly from the Android YouTube app (`share_target`).
+   - Official 16:9 YouTube IFrame Player with oEmbed caching and graceful `101`/`150` embed-blocked fallback.
+   - Auto-logs a watch entry after 30 seconds of active playback (`watch_logs`), with full chronological watch timestamps.
+   - Personal `0–10` ratings (`ratingHistory`) and timestamped reflections (`Only Me` vs `Followers Only`, capturing `ratingSnapshot`).
+   - **YouTube Library Sync:** Connect read-only Google OAuth (`youtube.readonly`) to browse **Subscriptions**, **Liked Videos**, and **Playlists** inside Showly without pasting URLs.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+2. **Social Layer (`/feed` & `/profile`)**
+   - Unique `@username` profiles, follow requests/acceptance, and per-user privacy (`All Followers`, `Selected Only`, `Private`) with privacy remark badges.
+   - Friends' Activity Feed showing followed friends' ratings, follower-only notes, and shared watch history.
 
-## Learn More
+3. **Subreddit-Style Categories & Accuracy Voting (`/explore` & `/c/[slug]`)**
+   - Curated and custom `c/<slug>` categories with `Personal`, `Followers`, and `Community` scopes.
+   - Transactional `+1` / `-1` accuracy voting with anti-shaming `-3` low-confidence auto-collapse.
 
-To learn more about Next.js, take a look at the following resources:
+4. **Personal Memory Vault (`/vault`)**
+   - Client-side `Fuse.js` fuzzy search across video titles, old notes (with highlighted snippets), and category recall cues.
+   - Dual-range `0–10` rating filters, category filters, `"Thoughts Evolved (2+ notes)"`, **Then vs. Now** comparison, **Full Timeline**, **JSON / Markdown export**, and **Google Takeout History Importer** (`watch-history.json` / `watch-history.html`).
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+5. **Desktop Chrome Auto-Sync Extension (`extension/`)**
+   - Manifest V3 extension that passively logs `youtube.com` watches (`30s+`) directly to your Showly Firestore Vault.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+---
 
-## Deploy on Vercel
+## Quick Setup
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+### Web App (Local / Self-Host)
+1. Install dependencies:
+   ```bash
+   npm install
+   ```
+2. Copy `.env.local.example` to `.env.local` and populate your Firebase Web App keys (`NEXT_PUBLIC_FIREBASE_*`).
+3. Enable **Google Sign-In** (Authentication), **Cloud Firestore**, and optionally **YouTube Data API v3** in Google Cloud Console for OAuth library sync.
+4. Deploy `firestore.rules` and `firestore.indexes.json` to your Firebase project, then start:
+   ```bash
+   npm run dev
+   ```
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+### Android APK
+- Download `showly-youtube.apk` from [Releases](https://github.com/sachinkarhana062-ux/showly-youtube/releases), or build locally with Android SDK + Gradle inside `android/`:
+  ```bash
+  cd android
+  gradle assembleRelease
+  ```
+
+### Desktop Chrome Extension (`extension/`)
+1. Open `chrome://extensions` and enable **Developer mode**.
+2. Click **Load unpacked** and select the `extension/` folder.
+3. Open Showly (`/profile`) while signed in and click **Link Desktop Extension**.
+
+---
+
+## License
+[MIT](LICENSE)
