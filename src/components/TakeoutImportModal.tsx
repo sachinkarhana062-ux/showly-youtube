@@ -4,7 +4,7 @@ import React, { useState } from "react";
 import { CheckCircle2, FileUp, History, Loader2, X } from "lucide-react";
 import {
   importTakeoutEntriesToFirestore,
-  parseGoogleTakeoutHistory,
+  parseTakeoutFile,
   type ParsedTakeoutWatch,
 } from "@/lib/takeoutImport";
 
@@ -40,8 +40,7 @@ export function TakeoutImportModal({
     setResultMsg(null);
     setFileName(file.name);
     try {
-      const text = await file.text();
-      const entries = parseGoogleTakeoutHistory(file.name, text);
+      const entries = await parseTakeoutFile(file);
       if (entries.length === 0) {
         setErrorMsg("No YouTube watch entries were found in that file.");
       }
@@ -125,26 +124,30 @@ export function TakeoutImportModal({
               (History in JSON or HTML format).
             </li>
             <li>
-              2. Unzip the download and pick{" "}
+              2. Drop the downloaded{" "}
+              <code className="rounded bg-zinc-900 px-1 text-[11px] text-zinc-200">
+                takeout-*.zip
+              </code>{" "}
+              (or extracted{" "}
               <code className="rounded bg-zinc-900 px-1 text-[11px] text-zinc-200">
                 watch-history.json
               </code>{" "}
-              (or <code className="rounded bg-zinc-900 px-1 text-[11px]">.html</code>)
-              below.
+              / <code className="rounded bg-zinc-900 px-1 text-[11px]">.html</code>)
+              below—no manual unzipping required.
             </li>
           </ol>
 
           <label className="flex cursor-pointer flex-col items-center justify-center gap-2 rounded-2xl border border-dashed border-zinc-700 bg-zinc-950/60 p-5 text-center transition hover:border-purple-500/60">
             <FileUp className="h-6 w-6 text-purple-400" />
             <span className="text-xs font-semibold text-zinc-200">
-              {fileName || "Choose watch-history.json or watch-history.html"}
+              {fileName || "Choose takeout-*.zip, watch-history.json, or .html"}
             </span>
             <span className="text-[11px] text-zinc-500">
               Processed locally in your browser before saving to your private Vault
             </span>
             <input
               type="file"
-              accept=".json,.html,.htm"
+              accept=".zip,.json,.html,.htm"
               onChange={handleFilePick}
               className="hidden"
             />

@@ -1,3 +1,4 @@
+import { strFromU8, unzipSync } from "fflate";
 import {
   collection,
   doc,
@@ -132,6 +133,44 @@ export function parseGoogleTakeoutHistory(
 
   list.sort((a, b) => b.watchedAt.getTime() - a.watchedAt.getTime());
   return list;
+}
+
+export async function parseTakeoutFile(
+  file: File
+): Promise<ParsedTakeoutWatch[]> {
+  const lower = file.name.toLowerCase();
+  if (!lower.endsWith(".zip")) {
+    const text = await file.text();
+    return parseGoogleTakeoutHistory(file.name, text);
+  }
+
+  const buffer = new Uint8Array(await file.arrayBuffer());
+  const archive = unzipSync(buffer);
+  const entryNames = Object.keys(archive);
+
+  const jsonName =
+    entryNames.find((n) => /watch-history\.json$/i.test(n)) ||
+    entryNames.find(
+      (n) => n.toLowerCase().endsWith(".json") && n.toLowerCase().includes("history")
+    );
+  if (jsonName) {
+    return parseGoogleTakeoutHistory(jsonName, strFromU8(archive[jsonName]));
+  }
+
+  const htmlName =
+    entryNames.find((n) => /watch-history\.html?$/i.test(n)) ||
+    entryNames.find(
+      (n) =>
+        (n.toLowerCase().endsWith(".html") || n.toLowerCase().endsWith(".htm")) &&
+        n.toLowerCase().includes("history")
+    );
+  if (htmlName) {
+    return parseGoogleTakeoutHistory(htmlName, strFromU8(archive[htmlName]));
+  }
+
+  throw new Error(
+    "No watch-history.json or watch-history.html found inside that Takeout ZIP."
+  );
 }
 
 export async function importTakeoutEntriesToFirestore(params: {

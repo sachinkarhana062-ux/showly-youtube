@@ -5,7 +5,7 @@
     <title>Showly YT Auto-Sync</title>
     <style>
       body {
-        width: 290px;
+        width: 310px;
         margin: 0;
         padding: 14px;
         background: #09090b;
@@ -45,28 +45,51 @@
         background: rgba(245, 158, 11, 0.15);
         color: #fcd34d;
       }
-      a.btn {
+      .btn {
         display: block;
+        width: 100%;
+        box-sizing: border-box;
         text-align: center;
         background: #9333ea;
         color: #fff;
         text-decoration: none;
         padding: 8px 12px;
+        border: none;
         border-radius: 8px;
         font-size: 12px;
         font-weight: 600;
+        cursor: pointer;
+        margin-bottom: 8px;
+      }
+      .btn-secondary {
+        background: #27272a;
+        color: #e4e4e7;
+      }
+      .btn:disabled {
+        opacity: 0.6;
+        cursor: wait;
+      }
+      #sync-feedback {
+        font-size: 11px;
+        color: #c084fc;
+        margin-bottom: 8px;
       }
     </style>
   </head>
   <body>
     <h1 class="title">Showly for YouTube</h1>
-    <p class="sub">Passive desktop watch sync (30s+)</p>
+    <p class="sub">Google Chrome Sync + 30s active playback</p>
 
     <div class="card" id="status-card">Loading status...</div>
     <div class="card" id="last-card" style="display: none"></div>
+    <div id="sync-feedback" style="display: none"></div>
+
+    <button class="btn" id="sync-now-btn" type="button" style="display: none">
+      Sync Google Chrome History Now
+    </button>
 
     <a
-      class="btn"
+      class="btn btn-secondary"
       href="https://showly-youtube.vercel.app/profile"
       target="_blank"
       rel="noopener noreferrer"

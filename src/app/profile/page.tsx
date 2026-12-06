@@ -690,34 +690,64 @@ export default function ProfilePage() {
               </section>
             </div>
 
-            {/* Desktop Chrome Extension Sync */}
+            {/* Desktop & Cross-Device Google Chrome Extension Sync */}
             <section className="space-y-2.5 rounded-2xl border border-zinc-800/90 bg-zinc-900/55 p-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
                   <Puzzle className="h-4 w-4 text-purple-400" />
                   <div>
                     <h3 className="text-sm font-semibold text-zinc-100">
-                      Desktop Chrome Extension
+                      Google Chrome Auto-Sync Extension
                     </h3>
                     <p className="text-[11px] text-zinc-500">
-                      Passively log videos watched on youtube.com (30s+)
+                      Auto-syncs 30s+ watches plus cross-device Chrome Sync history every 15 min
                     </p>
                   </div>
                 </div>
-                <button
-                  type="button"
-                  onClick={() => {
-                    const ok = syncDesktopExtension();
-                    setExtNotice(
-                      ok
-                        ? "Session broadcast to the Showly Chrome Extension! Check the extension icon to confirm Connected."
-                        : "Sign in first to link the extension."
-                    );
-                  }}
-                  className="rounded-xl border border-zinc-700/80 bg-zinc-950 px-3 py-1.5 text-xs font-semibold text-zinc-200 transition hover:border-purple-500/50 hover:text-white"
-                >
-                  Link Desktop Extension
-                </button>
+                <div className="flex flex-wrap items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const ok = syncDesktopExtension();
+                      setExtNotice(
+                        ok
+                          ? "Linked! Pulling recent Google Chrome YouTube history in background..."
+                          : "Sign in first to link the extension."
+                      );
+                    }}
+                    className="rounded-xl border border-zinc-700/80 bg-zinc-950 px-3 py-1.5 text-xs font-semibold text-zinc-200 transition hover:border-purple-500/50 hover:text-white"
+                  >
+                    Link Extension
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (!user) {
+                        setExtNotice("Sign in first to sync Chrome history.");
+                        return;
+                      }
+                      const onResult = (e: Event) => {
+                        const detail = (e as CustomEvent<{ ok?: boolean; imported?: number; error?: string }>).detail;
+                        window.removeEventListener("showly:extension-sync-result", onResult);
+                        if (detail?.ok) {
+                          setExtNotice(
+                            `Synced ${Number(detail.imported || 0)} watches from Google Chrome history.`
+                          );
+                        } else {
+                          setExtNotice(
+                            detail?.error || "Make sure the Showly Chrome Extension is loaded & linked first."
+                          );
+                        }
+                      };
+                      window.addEventListener("showly:extension-sync-result", onResult);
+                      window.dispatchEvent(new CustomEvent("showly:sync-extension-history"));
+                      setExtNotice("Triggered Chrome history backfill via extension...");
+                    }}
+                    className="rounded-xl bg-purple-600 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-purple-500"
+                  >
+                    Sync Chrome History Now
+                  </button>
+                </div>
               </div>
               {extNotice && (
                 <p className="text-xs text-emerald-400">{extNotice}</p>

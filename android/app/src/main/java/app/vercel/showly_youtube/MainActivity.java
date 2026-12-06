@@ -17,18 +17,40 @@ public class MainActivity extends LauncherActivity {
     protected void onNewIntent(Intent intent) {
         super.onNewIntent(intent);
         setIntent(intent);
+        if (intent != null && (Intent.ACTION_SEND.equals(intent.getAction())
+                || (Intent.ACTION_VIEW.equals(intent.getAction())
+                    && intent.getData() != null
+                    && isYouTubeHost(intent.getData().getHost())))) {
+            finish();
+            startActivity(intent);
+        }
+    }
+
+    private boolean isYouTubeHost(String host) {
+        if (host == null) return false;
+        String lower = host.toLowerCase();
+        return lower.equals("youtu.be")
+                || lower.equals("youtube.com")
+                || lower.endsWith(".youtube.com");
     }
 
     @Override
     protected Uri getLaunchingUrl() {
         Intent intent = getIntent();
-        if (intent != null && Intent.ACTION_SEND.equals(intent.getAction())) {
-            String sharedText = intent.getStringExtra(Intent.EXTRA_TEXT);
-            if (sharedText == null || sharedText.trim().isEmpty()) {
-                sharedText = intent.getStringExtra(Intent.EXTRA_SUBJECT);
-            }
-            if (sharedText != null && !sharedText.trim().isEmpty()) {
-                return Uri.parse(BASE_URL + "?text=" + Uri.encode(sharedText.trim()));
+        if (intent != null) {
+            if (Intent.ACTION_SEND.equals(intent.getAction())) {
+                String sharedText = intent.getStringExtra(Intent.EXTRA_TEXT);
+                if (sharedText == null || sharedText.trim().isEmpty()) {
+                    sharedText = intent.getStringExtra(Intent.EXTRA_SUBJECT);
+                }
+                if (sharedText != null && !sharedText.trim().isEmpty()) {
+                    return Uri.parse(BASE_URL + "?text=" + Uri.encode(sharedText.trim()));
+                }
+            } else if (Intent.ACTION_VIEW.equals(intent.getAction()) && intent.getData() != null) {
+                Uri data = intent.getData();
+                if (isYouTubeHost(data.getHost())) {
+                    return Uri.parse(BASE_URL + "?text=" + Uri.encode(data.toString()));
+                }
             }
         }
         return super.getLaunchingUrl();

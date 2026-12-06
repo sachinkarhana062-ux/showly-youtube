@@ -54,17 +54,17 @@ YouTube tells you *what* you clicked, not **what you thought at the time**, **ho
 6. **Memory Vault & "Then vs. Now" Evolution (`/vault`)**
    - `Fuse.js` fuzzy search across titles, old notes (with highlighted snippets), and category recall cues.
    - Dual-range `0–10` slider, category filters, **Then vs. Now** side-by-side reflection comparison, **Full Mindset Timeline**, and **JSON / Markdown export**.
-7. **Zero-Paste YouTube Library Sync, Takeout Importer & Desktop Extension**
-   - **YouTube OAuth Sync:** Browse **Subscriptions**, **Liked Videos**, and **Playlists** inside Showly.
-   - **Google Takeout Importer:** Import your full historical `watch-history.json` or `watch-history.html` from `takeout.google.com`.
-   - **Desktop Chrome Extension (`extension/`):** Passively auto-logs `youtube.com` watches (`30s+`) to your Vault.
+7. **Multi-Layer Automatic History Sync (Chrome Extension, OAuth, Android Deep-Links & Takeout ZIP)**
+   - **Cross-Device Chrome Extension (`extension/`):** Passively logs `youtube.com` / `m.youtube.com` / `music.youtube.com` active watches (`30s+`) AND periodically pulls your **Google Chrome Sync history (`chrome.history`)** every 15 minutes across linked desktop & mobile browsers.
+   - **YouTube OAuth Sync:** Browse **Subscriptions**, **Liked Videos** (with 1-click *Sync Liked to Vault*), and **Playlists** inside Showly.
+   - **Direct Google Takeout ZIP Importer:** Drop `takeout-*.zip`, `watch-history.json`, or `watch-history.html` from `takeout.google.com` straight into `/vault`—no unzipping required.
 
 ---
 
 ## Install & Download
 
 - **Web / PWA:** Open **[https://showly-youtube.vercel.app](https://showly-youtube.vercel.app)** → Chrome **Install app** (Android) or Safari **Share → Add to Home Screen** (iPhone/iPad).
-- **Android APK:** Download **[`showly-youtube.apk`](https://github.com/sachinkarhana062-ux/showly-youtube/releases/latest)** from GitHub Releases (signed Trusted Web Activity verified via `/.well-known/assetlinks.json` for borderless full-screen launch and native YouTube Share Sheet integration).
+- **Android APK:** Download **[`showly-youtube.apk`](https://github.com/sachinkarhana062-ux/showly-youtube/releases/latest)** from GitHub Releases (borderless Trusted Web Activity verified via `/.well-known/assetlinks.json`, supporting both Android **Share → Showly YT** and **Open with → Showly YT** for YouTube URLs).
 - **Desktop Chrome Extension:**
   1. Open `chrome://extensions` and enable **Developer mode**.
   2. Click **Load unpacked** and pick the [`extension/`](extension) folder.

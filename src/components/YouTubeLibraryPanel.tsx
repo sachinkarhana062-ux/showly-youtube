@@ -4,6 +4,7 @@ import React, { useEffect, useState } from "react";
 import {
   ChevronLeft,
   Clapperboard,
+  FolderSync,
   ListVideo,
   Play,
   RefreshCw,
@@ -11,6 +12,7 @@ import {
   Tv,
 } from "lucide-react";
 import { useAuth } from "@/components/AuthProvider";
+import { importTakeoutEntriesToFirestore } from "@/lib/takeoutImport";
 import {
   fetchLikedYouTubeVideos,
   fetchMyYouTubePlaylists,
@@ -39,7 +41,37 @@ export function YouTubeLibraryPanel({
     useState<YouTubePlaylistSummary | null>(null);
   const [playlistVideos, setPlaylistVideos] = useState<YouTubeLibraryVideo[]>([]);
   const [loading, setLoading] = useState(false);
+  const [syncingLiked, setSyncingLiked] = useState(false);
+  const [likedSyncMsg, setLikedSyncMsg] = useState<string | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+
+  const handleSyncLikedToVault = async () => {
+    if (!user || likedVideos.length === 0 || syncingLiked) return;
+    setSyncingLiked(true);
+    setLikedSyncMsg(null);
+    setErrorMsg(null);
+    try {
+      const res = await importTakeoutEntriesToFirestore({
+        uid: user.uid,
+        maxEntries: 0,
+        entries: likedVideos.map((v) => ({
+          videoId: v.videoId,
+          title: v.title,
+          authorName: v.channelTitle || "YouTube",
+          watchedAt: v.publishedAt ? new Date(v.publishedAt) : new Date(),
+        })),
+      });
+      setLikedSyncMsg(
+        `Synced ${res.importedCount} liked videos to Vault (${res.skippedDuplicates} already present).`
+      );
+    } catch (err) {
+      setErrorMsg(
+        err instanceof Error ? err.message : "Could not sync liked videos."
+      );
+    } finally {
+      setSyncingLiked(false);
+    }
+  };
 
   const loadTab = async (targetTab: LibraryTab, token: string) => {
     setLoading(true);
@@ -203,7 +235,24 @@ export function YouTubeLibraryPanel({
                 </button>
               );
             })}
+            {tab === "liked" && likedVideos.length > 0 && (
+              <button
+                type="button"
+                disabled={syncingLiked}
+                onClick={() => void handleSyncLikedToVault()}
+                className="ml-auto inline-flex items-center gap-1.5 rounded-full border border-purple-500/40 bg-purple-600/20 px-3 py-1 text-[11px] font-semibold text-purple-200 transition hover:bg-purple-600/30 disabled:opacity-50"
+              >
+                <FolderSync className="h-3 w-3" />
+                <span>{syncingLiked ? "Syncing..." : "Sync Liked to Vault"}</span>
+              </button>
+            )}
           </div>
+
+          {likedSyncMsg && (
+            <p className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-3 py-2 text-xs text-emerald-300">
+              {likedSyncMsg}
+            </p>
+          )}
 
           {loading ? (
             <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
